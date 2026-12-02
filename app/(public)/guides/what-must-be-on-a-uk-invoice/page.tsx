@@ -2,12 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingShell } from "@/features/marketing/components/marketing-shell";
 import { routes } from "@/config/routes";
+import { pageSocialMetadata } from "@/lib/seo/open-graph";
+
+const title = "What must be on a UK invoice";
+const description =
+  "Checklist of what commonly belongs on a UK business invoice, from VAT numbers to payment terms, with links to official GOV.UK guidance. Not tax advice.";
 
 export const metadata: Metadata = {
-  title: "What must be on a UK invoice",
-  description:
-    "Checklist of what commonly belongs on a UK business invoice, from VAT numbers to payment terms, with links to official GOV.UK guidance. Not tax advice.",
+  title,
+  description,
   alternates: { canonical: "/guides/what-must-be-on-a-uk-invoice" },
+  ...pageSocialMetadata({ path: "/guides/what-must-be-on-a-uk-invoice", title, description }),
 };
 
 const CHECKS = [

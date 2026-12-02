@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import { MarketingShell } from "@/features/marketing/components/marketing-shell";
 import { siteConfig } from "@/config/site";
+import { pageSocialMetadata } from "@/lib/seo/open-graph";
+
+const title = "Terms of Service";
+const description =
+  "Terms for using SterlingSend's invoice generator and PDF tools, covering guest use, accounts and acceptable use. Questions? Contact info@sterlingsend.com.";
 
 export const metadata: Metadata = {
-  title: "Terms of Service",
-  description:
-    "Terms for using SterlingSend's invoice generator and PDF tools, covering guest use, accounts and acceptable use. Questions? Contact info@sterlingsend.com.",
+  title,
+  description,
   alternates: { canonical: "/terms" },
+  ...pageSocialMetadata({ path: "/terms", title, description }),
 };
 
 export default function TermsPage() {

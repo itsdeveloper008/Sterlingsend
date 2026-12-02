@@ -3,12 +3,17 @@ import Link from "next/link";
 import { MarketingShell } from "@/features/marketing/components/marketing-shell";
 import { LateInterestCalculator } from "@/features/guides/components/late-interest-calculator";
 import { routes } from "@/config/routes";
+import { pageSocialMetadata } from "@/lib/seo/open-graph";
+
+const title = "Late payment interest calculator";
+const description =
+  "Estimate UK statutory interest and fixed compensation under the Late Payment of Commercial Debts Act. Enter the Bank of England base rate that applies.";
 
 export const metadata: Metadata = {
-  title: "Late payment interest calculator",
-  description:
-    "Estimate UK statutory interest and fixed compensation under the Late Payment of Commercial Debts Act. Enter the Bank of England base rate that applies.",
+  title,
+  description,
   alternates: { canonical: "/calculators/late-payment-interest" },
+  ...pageSocialMetadata({ path: "/calculators/late-payment-interest", title, description }),
 };
 
 export default function LatePaymentInterestPage() {

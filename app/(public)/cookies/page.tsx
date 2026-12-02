@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import { MarketingShell } from "@/features/marketing/components/marketing-shell";
 import { siteConfig } from "@/config/site";
+import { pageSocialMetadata } from "@/lib/seo/open-graph";
+
+const title = "Cookie Policy";
+const description =
+  "How SterlingSend uses cookies and browser storage: the __session login cookie, ss_* settings in your browser, and optional UTM capture only after you consent.";
 
 export const metadata: Metadata = {
-  title: "Cookie Policy",
-  description:
-    "How SterlingSend uses cookies and browser storage: the __session login cookie, ss_* settings in your browser, and optional UTM capture only after you consent.",
+  title,
+  description,
   alternates: { canonical: "/cookies" },
+  ...pageSocialMetadata({ path: "/cookies", title, description }),
 };
 
 export default function CookiesPage() {

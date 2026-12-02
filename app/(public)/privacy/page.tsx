@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import { MarketingShell } from "@/features/marketing/components/marketing-shell";
 import { siteConfig } from "@/config/site";
+import { pageSocialMetadata } from "@/lib/seo/open-graph";
+
+const title = "Privacy Policy";
+const description =
+  "How SterlingSend uses Firebase Authentication and Firestore, browser storage, and your rights under UK GDPR. Contact info@sterlingsend.com.";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description:
-    "How SterlingSend uses Firebase Authentication and Firestore, browser storage, and your rights under UK GDPR. Contact info@sterlingsend.com.",
+  title,
+  description,
   alternates: { canonical: "/privacy" },
+  ...pageSocialMetadata({ path: "/privacy", title, description }),
 };
 
 export default function PrivacyPage() {

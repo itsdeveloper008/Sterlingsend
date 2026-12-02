@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { HomePage, MarketingShell } from "@/features/marketing";
 import { siteConfig } from "@/config/site";
+import { defaultOgImage } from "@/lib/seo/open-graph";
 
 const title = "Free invoice maker and PDF tools";
 const description =
@@ -20,6 +21,13 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     locale: "en_GB",
     type: "website",
+    images: [defaultOgImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: [defaultOgImage],
   },
 };
 
