@@ -14,6 +14,7 @@ import {
   Ban,
   Download,
   Eye,
+  Mail,
   Printer,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,7 @@ import {
 } from "@/components/ui/card";
 import { InvoiceStatusBadge } from "@/components/shared/invoice-status-badge";
 import { DeleteInvoiceModal } from "@/features/invoices/components/delete-invoice-modal";
+import { EmailInvoiceDialog } from "@/features/invoices/components/email-invoice-dialog";
 import { InvoicePaymentSection } from "@/features/payments";
 import { InvoiceDocumentView } from "@/features/invoices/components/invoice-document-view";
 import {
@@ -59,6 +61,7 @@ export function InvoiceDetailPage({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [emailOpen, setEmailOpen] = useState(false);
 
   async function handleDelete() {
     setDeleting(true);
@@ -203,6 +206,14 @@ export function InvoiceDetailPage({
             <CardContent className="space-y-2">
               <Button
                 className="w-full justify-start"
+                disabled={invoice.status === INVOICE_STATUSES.CANCELLED}
+                onClick={() => setEmailOpen(true)}
+              >
+                <Mail className="mr-2 h-4 w-4" />
+                Email invoice
+              </Button>
+              <Button
+                className="w-full justify-start"
                 variant="outline"
                 disabled={updatingStatus || invoice.status !== INVOICE_STATUSES.DRAFT}
                 onClick={() => handleStatusChange(INVOICE_STATUSES.SENT)}
@@ -238,6 +249,13 @@ export function InvoiceDetailPage({
           </Card>
         </div>
       </div>
+
+      <EmailInvoiceDialog
+        invoice={invoice}
+        open={emailOpen}
+        onOpenChange={setEmailOpen}
+        onSent={() => router.refresh()}
+      />
 
       <DeleteInvoiceModal
         invoice={invoice}

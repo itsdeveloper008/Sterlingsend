@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Clock,
   FileStack,
+  Files,
   PoundSterling,
 } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -49,10 +50,10 @@ export function DashboardOverview({
   return (
     <PageShell>
       <PageHeader
-        title="Dashboard"
-        description="Overview of your invoices and payments."
+        title="Home"
+        description="What you're owed, what's late and what's been paid."
         action={
-          <ButtonLink href={routes.invoicesNew} className="shadow-xs">
+          <ButtonLink href={routes.createInvoice} className="shadow-xs">
             Create invoice
             <ArrowRight className="ml-2 h-4 w-4" />
           </ButtonLink>
@@ -64,7 +65,11 @@ export function DashboardOverview({
           label="Outstanding"
           value={formatInvoiceCurrency(stats.outstandingTotal, currency)}
           icon={Clock}
-          trend="Sent & viewed, not overdue"
+          trend={
+            stats.outstandingCount === 1
+              ? "1 unpaid invoice, not yet due"
+              : `${stats.outstandingCount} unpaid invoices, not yet due`
+          }
         />
         <StatCard
           label="Overdue"
@@ -84,10 +89,10 @@ export function DashboardOverview({
           trend={`Last ${DASHBOARD_PAID_WINDOW_DAYS} days`}
         />
         <StatCard
-          label="Needs attention"
-          value={String(stats.needsAttentionCount)}
-          icon={AlertTriangle}
-          trend="Overdue invoices"
+          label="Invoices"
+          value={String(stats.invoiceCount)}
+          icon={Files}
+          trend="Saved in History"
         />
       </div>
 

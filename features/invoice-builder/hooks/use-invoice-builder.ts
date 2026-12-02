@@ -47,11 +47,15 @@ function reducer(state: BuilderInvoice, action: BuilderInvoiceAction): BuilderIn
           item.id === action.id ? { ...item, ...action.patch } : item,
         ),
       };
-    case "addItem":
-      return {
-        ...state,
-        items: [...state.items, createEmptyBuilderLineItem()],
-      };
+    case "addItem": {
+      const next = { ...createEmptyBuilderLineItem(), ...action.item };
+      const only = state.items.length === 1 ? state.items[0] : null;
+      // Picking a saved service into a blank sheet fills the untouched first row.
+      if (action.item && only && !only.description.trim() && !only.unitPrice) {
+        return { ...state, items: [{ ...next, id: only.id }] };
+      }
+      return { ...state, items: [...state.items, next] };
+    }
     case "removeItem":
       if (state.items.length <= 1) return state;
       return {

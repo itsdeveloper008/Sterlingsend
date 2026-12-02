@@ -42,7 +42,18 @@ import {
   suggestNextInvoiceNumberAction,
 } from "@/actions/builder-invoice.actions";
 import type { SerializedInvoice } from "@/features/invoices/lib/format";
+import { listClientsAction } from "@/actions/client.actions";
+import {
+  listSavedServicesAction,
+  type SavedServiceItem,
+} from "@/actions/saved-service.actions";
+import type { ClientSummary } from "@/features/clients/lib/clients";
+import { formatInvoiceCurrency } from "@/features/invoices/lib/format";
 import { createDefaultBuilderInvoice } from "@/features/invoice-builder/lib/defaults";
+import {
+  firstBuilderError,
+  getBuilderFieldErrors,
+} from "@/features/invoice-builder/lib/validation";
 import type { InvoiceStamp } from "@/features/invoice-builder/lib/stamps";
 import type { BuilderInvoice } from "@/features/invoice-builder/types";
 import { downloadBuilderInvoicePdf } from "@/pdf/utils/download-builder-with-template";
@@ -98,6 +109,8 @@ export function InvoiceBuilderPage({
   const [showRestoredBanner, setShowRestoredBanner] = useState(false);
   const [stampRepositioning, setStampRepositioning] = useState(false);
   const [stampAnimate, setStampAnimate] = useState(false);
+  const [clients, setClients] = useState<ClientSummary[]>([]);
+  const [savedServices, setSavedServices] = useState<SavedServiceItem[]>([]);
   const saveTimer = useRef<number | null>(null);
   const invoiceRef = useRef(invoice);
   invoiceRef.current = invoice;
@@ -120,6 +133,16 @@ export function InvoiceBuilderPage({
           toast.info("Add a client name (Bill to) to save this invoice to History");
         } else if (reason === "download" || reason === "print") {
           toast.warning("Not saved to History: add a client name (Bill to) first.");
+        }
+        return false;
+      }
+      const fieldError = firstBuilderError(
+        getBuilderFieldErrors(invoiceRef.current),
+      );
+      if (fieldError) {
+        setSaveStatus("invalid");
+        if (reason !== "auto") {
+          toast.error(`Not saved to History: ${fieldError}`);
         }
         return false;
       }
@@ -219,6 +242,36 @@ export function InvoiceBuilderPage({
       cancelled = true;
     };
   }, [authLoading, user, editId, savedId, initialInvoice, dispatch]);
+
+  // Saved clients + services for the pickers. `?client=` (from Customers)
+  // fills Billed to on a fresh sheet.
+  useEffect(() => {
+    if (authLoading || !user) return;
+    let cancelled = false;
+    void (async () => {
+      const [clientResult, serviceResult] = await Promise.all([
+        listClientsAction(),
+        listSavedServicesAction(),
+      ]);
+      if (cancelled) return;
+      if (serviceResult.success) setSavedServices(serviceResult.data);
+      if (!clientResult.success) return;
+      setClients(clientResult.data);
+      const wanted = new URLSearchParams(window.location.search).get("client");
+      const match = wanted
+        ? clientResult.data.find((client) => client.key === wanted)
+        : undefined;
+      if (match && !invoiceRef.current.customer.name.trim()) {
+        dispatch({
+          type: "patchCustomer",
+          patch: { name: match.name, email: match.email, address: match.address },
+        });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, user, dispatch]);
 
   useEffect(() => {
     if (!isLoggedIn || !savedId || !dirty) return;
@@ -340,6 +393,66 @@ export function InvoiceBuilderPage({
     </select>
   );
 
+  const clientPicker =
+    clients.length > 0 ? (
+      <select
+        className="builder-client-picker no-print"
+        value=""
+        onChange={(event) => {
+          const client = clients.find((c) => c.key === event.target.value);
+          if (!client) return;
+          dispatch({
+            type: "patchCustomer",
+            patch: {
+              name: client.name,
+              email: client.email,
+              address: client.address,
+            },
+          });
+        }}
+        aria-label="Choose a saved client"
+      >
+        <option value="">Choose a saved client…</option>
+        {clients.map((client) => (
+          <option key={client.key} value={client.key}>
+            {client.email ? `${client.name} (${client.email})` : client.name}
+          </option>
+        ))}
+      </select>
+    ) : null;
+
+  const servicePicker =
+    savedServices.length > 0 ? (
+      <select
+        className="builder-service-picker clay"
+        value=""
+        onChange={(event) => {
+          const service = savedServices.find((s) => s.id === event.target.value);
+          if (!service) return;
+          const description = service.description
+            ? `${service.name}\n${service.description}`
+            : service.name;
+          dispatch({
+            type: "addItem",
+            item: {
+              description: description.slice(0, 500),
+              quantity: 1,
+              unitPrice: service.unitPrice,
+              vatRate: service.vatRate,
+            },
+          });
+        }}
+        aria-label="Add a saved service"
+      >
+        <option value="">+ Saved service…</option>
+        {savedServices.map((service) => (
+          <option key={service.id} value={service.id}>
+            {service.name} · {formatInvoiceCurrency(service.unitPrice, invoice.currency)}
+          </option>
+        ))}
+      </select>
+    ) : null;
+
   const panelProps = {
     templateId: invoice.templateId,
     accent: invoice.accent,
@@ -430,6 +543,8 @@ export function InvoiceBuilderPage({
                   dispatch={dispatch}
                   onLogoFile={setLogoFromFile}
                   currencySelect={currencySelect}
+                  clientPicker={clientPicker}
+                  servicePicker={servicePicker}
                   stampRepositioning={stampRepositioning}
                   onStampChange={(stamp) => handleStampChange(stamp)}
                   onExitStampReposition={() => setStampRepositioning(false)}

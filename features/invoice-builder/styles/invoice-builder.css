@@ -2887,3 +2887,74 @@ body.builder-pdf-export .inv-panel,
 body.builder-pdf-export .builder-stack-layer {
   display: none !important;
 }
+
+/* Validation: inline issues + character counters (never printed). */
+.builder-field.builder-field--invalid {
+  box-shadow: inset 0 -1.5px 0 #b91c1c;
+}
+
+.builder-field-issue {
+  margin: 2px 0 0;
+  color: #b91c1c;
+  font-size: 0.75rem;
+  font-style: normal;
+  line-height: 1.3;
+}
+
+.builder-company .builder-field-issue {
+  text-align: right;
+}
+
+.builder-char-count {
+  margin: 2px 0 0;
+  color: #64748b;
+  font-size: 0.6875rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.builder-char-count--full {
+  color: #b91c1c;
+}
+
+.builder-client-picker {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 4px 6px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 0.8125rem;
+}
+
+.builder-add-item:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media print {
+  .builder-field-issue,
+  .builder-char-count,
+  .builder-client-picker {
+    display: none !important;
+  }
+}
+
+.builder-service-picker {
+  height: 40px;
+  max-width: 16rem;
+  padding: 0 10px;
+  border: 1.5px dashed #94a3b8;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+body.builder-pdf-export .builder-service-picker {
+  display: none !important;
+}

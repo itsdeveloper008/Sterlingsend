@@ -6,6 +6,7 @@ import {
   Circle,
   Copy,
   Download,
+  Mail,
   MoreHorizontal,
   Pencil,
   Trash2,
@@ -61,6 +62,7 @@ export function InvoiceTable({
   onMarkPaid,
   onMarkUnpaid,
   onDownloadPdf,
+  onEmail,
   readOnly = false,
 }: {
   invoices: SerializedInvoice[];
@@ -70,6 +72,7 @@ export function InvoiceTable({
   onMarkPaid?: (invoice: SerializedInvoice) => void;
   onMarkUnpaid?: (invoice: SerializedInvoice) => void;
   onDownloadPdf?: (invoice: SerializedInvoice) => void;
+  onEmail?: (invoice: SerializedInvoice) => void;
   /** Hide row actions (e.g. dashboard snippets). */
   readOnly?: boolean;
 }) {
@@ -163,6 +166,15 @@ export function InvoiceTable({
                               Mark as paid
                             </DropdownMenuItem>
                           )}
+                          {onEmail ? (
+                            <DropdownMenuItem
+                              className="cursor-pointer"
+                              onClick={() => onEmail(invoice)}
+                            >
+                              <Mail className="mr-2 h-4 w-4" />
+                              Email invoice
+                            </DropdownMenuItem>
+                          ) : null}
                           <DropdownMenuItem
                             className="cursor-pointer"
                             onClick={() => onDownloadPdf?.(invoice)}
@@ -256,6 +268,15 @@ export function InvoiceTable({
                       Paid
                     </Button>
                   )}
+                  {onEmail ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onEmail(invoice)}
+                    >
+                      Email
+                    </Button>
+                  ) : null}
                   <Button
                     variant="outline"
                     size="sm"

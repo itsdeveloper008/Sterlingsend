@@ -3,6 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { requireAuth } from "@/actions/auth.actions";
 import { ONBOARDING_BUSINESS_DEFAULTS } from "@/lib/validations/onboarding";
+import {
+  builderSavePayloadSchema,
+  firstIssueMessage,
+} from "@/lib/validations/invoice";
 import { generateInvoiceNumber } from "@/lib/invoice/calculations";
 import { businessService } from "@/services/business.service";
 import { invoiceService } from "@/services/invoice.service";
@@ -86,17 +90,19 @@ async function ensureBusinessForBuilderSave(options: {
 
 export async function saveBuilderInvoiceAction(
   invoiceId: string | null,
-  payload: BuilderSavePayload,
+  input: BuilderSavePayload,
 ): Promise<BuilderInvoiceActionResult> {
   try {
     const context = await requireAuth();
-    const clientName = payload.clientName.trim();
-    if (!clientName) {
+    if (!input.clientName?.trim()) {
       return { success: false, error: "Add a client name before saving" };
     }
-    if (!payload.items?.length) {
-      return { success: false, error: "Add at least one line item" };
+    const parsed = builderSavePayloadSchema.safeParse(input);
+    if (!parsed.success) {
+      return { success: false, error: firstIssueMessage(parsed.error) };
     }
+    const payload = input;
+    const clientName = parsed.data.clientName;
 
     const ensured = await ensureBusinessForBuilderSave({
       uid: context.session.uid,

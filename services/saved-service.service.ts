@@ -25,6 +25,21 @@ export class SavedServiceService {
     return snap.docs.map((doc) => docToData<SavedService>(doc.id, doc.data())!);
   }
 
+  async getOwned(
+    serviceId: string,
+    businessId: string,
+  ): Promise<SavedService | null> {
+    const snap = await this.db
+      .collection(COLLECTIONS.SAVED_SERVICES)
+      .doc(serviceId)
+      .get();
+    const service = docToData<SavedService>(snap.id, snap.data());
+    if (!service || service.businessId !== businessId || service.deletedAt) {
+      return null;
+    }
+    return service;
+  }
+
   async create(input: CreateSavedServiceInput): Promise<SavedService> {
     const ref = this.db.collection(COLLECTIONS.SAVED_SERVICES).doc();
     const payload = withTimestamps({ ...input, deletedAt: null });

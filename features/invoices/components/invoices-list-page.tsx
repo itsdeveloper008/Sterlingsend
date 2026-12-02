@@ -12,6 +12,7 @@ import { InvoiceStatusFilter } from "@/features/invoices/components/invoice-stat
 import { InvoiceTable } from "@/features/invoices/components/invoice-table";
 import { InvoiceEmptyState } from "@/features/invoices/components/invoice-empty-state";
 import { DeleteInvoiceModal } from "@/features/invoices/components/delete-invoice-modal";
+import { EmailInvoiceDialog } from "@/features/invoices/components/email-invoice-dialog";
 import {
   deleteInvoiceAction,
   duplicateInvoiceAction,
@@ -61,6 +62,9 @@ export function InvoicesListPage({
     null,
   );
   const [deleting, setDeleting] = useState(false);
+  const [emailTarget, setEmailTarget] = useState<SerializedInvoice | null>(
+    null,
+  );
 
   const runSearch = useCallback((term: string) => {
     startSearchTransition(async () => {
@@ -267,6 +271,7 @@ export function InvoicesListPage({
             onMarkPaid={handleMarkPaid}
             onMarkUnpaid={handleMarkUnpaid}
             onDownloadPdf={handleDownloadPdf}
+            onEmail={setEmailTarget}
           />
           {hasMore && !debouncedSearch ? (
             <div className="flex justify-center">
@@ -280,6 +285,17 @@ export function InvoicesListPage({
             </div>
           ) : null}
         </>
+      ) : null}
+
+      {emailTarget ? (
+        <EmailInvoiceDialog
+          key={emailTarget.id}
+          invoice={emailTarget}
+          open
+          onOpenChange={(open) => {
+            if (!open) setEmailTarget(null);
+          }}
+        />
       ) : null}
 
       <DeleteInvoiceModal

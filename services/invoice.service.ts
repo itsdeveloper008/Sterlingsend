@@ -36,6 +36,16 @@ export interface GetInvoicesOptions {
 const DEFAULT_LIMIT = 50;
 const SEARCH_SCAN_LIMIT = 500;
 
+/** yyyy-mm-dd for "today" in the UK, matching how invoice dates are stored. */
+function todayInLondon(): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/London",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
 function sortField(sortBy: GetInvoicesOptions["sortBy"]) {
   if (sortBy === "issueDate") return "issueDate";
   if (sortBy === "total") return "totals.total";
@@ -394,6 +404,56 @@ export class InvoiceService {
       reserveNumber: true,
       templateId: existing.templateId,
     });
+  }
+
+  /**
+   * Moves sent/viewed invoices whose due date has passed to `overdue`.
+   * Scoped to one business when `businessId` is given (page loads), or all
+   * businesses (daily cron). Equality-only query, so no composite index needed.
+   */
+  async markOverdueInvoices(options: {
+    businessId?: string;
+    today?: string;
+  } = {}): Promise<number> {
+    const today = options.today ?? todayInLondon();
+    let query = this.db
+      .collection(COLLECTIONS.INVOICES)
+      .where("status", "in", [INVOICE_STATUSES.SENT, INVOICE_STATUSES.VIEWED]);
+    if (options.businessId) {
+      query = query.where("businessId", "==", options.businessId);
+    }
+
+    const snap = await query.get();
+    const due = snap.docs.filter((doc) => {
+      const data = doc.data();
+      return !data.deletedAt && typeof data.dueDate === "string" && data.dueDate < today;
+    });
+
+    // Firestore batches cap at 500 writes.
+    for (let i = 0; i < due.length; i += 400) {
+      const batch = this.db.batch();
+      for (const doc of due.slice(i, i + 400)) {
+        batch.update(
+          doc.ref,
+          withUpdatedAt({ status: INVOICE_STATUSES.OVERDUE }),
+        );
+      }
+      await batch.commit();
+    }
+
+    return due.length;
+  }
+
+  /** All non-deleted invoices for a business (Home stats, Customers). */
+  async getAllInvoices(businessId: string): Promise<Invoice[]> {
+    const snap = await this.db
+      .collection(COLLECTIONS.INVOICES)
+      .where("businessId", "==", businessId)
+      .where("deletedAt", "==", null)
+      .orderBy("createdAt", "desc")
+      .limit(SEARCH_SCAN_LIMIT * 4)
+      .get();
+    return snap.docs.map((doc) => docToData<Invoice>(doc.id, doc.data())!);
   }
 
   /** @deprecated Use getInvoices */

@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileStack, FolderOpen, History, Settings } from "lucide-react";
+import { History, House, ListChecks, Settings, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { routes } from "@/config/routes";
 
+// Saved files and PDF tools stay reachable from the user menu on mobile.
 const items = [
+  { href: routes.overview, label: "Home", icon: House },
   { href: routes.invoices, label: "History", icon: History },
-  { href: routes.files, label: "Files", icon: FolderOpen },
-  { href: routes.tools, label: "Tools", icon: FileStack },
+  { href: routes.clients, label: "Customers", icon: Users },
+  { href: routes.savedServices, label: "Services", icon: ListChecks },
   { href: routes.account, label: "Account", icon: Settings },
 ];
 
@@ -21,7 +23,7 @@ export function MobileNav() {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border-subtle bg-background/95 backdrop-blur-md md:hidden"
       aria-label="Account"
     >
-      <div className="grid grid-cols-4">
+      <div className="grid grid-cols-5">
         {items.map((item) => {
           const Icon = item.icon;
           const active =

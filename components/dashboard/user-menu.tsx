@@ -1,6 +1,13 @@
 "use client";
 
-import { FolderOpen, History, LogOut, ShieldCheck, User } from "lucide-react";
+import {
+  FileStack,
+  FolderOpen,
+  History,
+  LogOut,
+  ShieldCheck,
+  User,
+} from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -62,6 +69,15 @@ export function UserMenu() {
         >
           <FolderOpen className="mr-2 h-4 w-4" />
           Saved files
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          className="cursor-pointer"
+          onClick={() => {
+            window.location.href = routes.tools;
+          }}
+        >
+          <FileStack className="mr-2 h-4 w-4" />
+          PDF Tools
         </DropdownMenuItem>
         {adminLink ? (
           <DropdownMenuItem

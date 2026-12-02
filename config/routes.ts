@@ -18,6 +18,12 @@ export const routes = {
   onboarding: "/onboarding",
   /** @deprecated Permanent redirect to /invoices (History) */
   dashboard: "/dashboard",
+  /** Signed-in home: totals for outstanding / overdue / paid. */
+  overview: "/overview",
+  /** Clients built from saved invoices (UI label: Customers) */
+  clients: "/clients",
+  /** Reusable line items (UI label: Saved services) */
+  savedServices: "/saved-services",
   /** Saved invoice history (UI label: History) */
   invoices: "/invoices",
   invoicesNew: "/invoices/new",
@@ -74,6 +80,9 @@ export const authRoutes = [
 /** Account-only surfaces: History (/invoices), settings, onboarding. */
 export const protectedRoutes = [
   routes.onboarding,
+  routes.overview,
+  routes.clients,
+  routes.savedServices,
   routes.invoices,
   routes.files,
   routes.account,

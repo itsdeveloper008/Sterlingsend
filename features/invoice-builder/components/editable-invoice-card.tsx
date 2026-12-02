@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { Calendar, Plus, Trash2, Upload, X } from "lucide-react";
+import { toast } from "sonner";
 import {
   calculateItemsFromForm,
   calculateInvoiceTotals,
@@ -34,9 +35,43 @@ import {
   computeAccentVars,
   DEFAULT_ACCENT_HEX,
 } from "@/lib/invoice-accent";
+import {
+  INVOICE_LIMITS,
+  sanitizeAlphanumeric,
+  sanitizePhone,
+  sanitizeSortSwift,
+} from "@/lib/validations/invoice-limits";
+import { getBuilderFieldErrors } from "@/features/invoice-builder/lib/validation";
 import "@/features/invoice-builder/styles/invoice-builder.css";
 
-const MONEY_MAX = 999_999_999.99;
+const MONEY_MAX = INVOICE_LIMITS.maxMoney;
+const LOGO_TYPES = ["image/png", "image/jpeg", "image/jpg", "image/svg+xml"];
+
+/** Inline field error; never printed or exported to PDF. */
+function FieldIssue({ id, message }: { id: string; message?: string }) {
+  if (!message) return null;
+  return (
+    <p id={id} className="builder-field-issue no-print" role="alert">
+      {message}
+    </p>
+  );
+}
+
+/** Shows "120 / 2000" once a long field passes 80% of its limit. */
+function CharCount({ value, max }: { value: string; max: number }) {
+  if (value.length < max * 0.8) return null;
+  return (
+    <p
+      className={cn(
+        "builder-char-count no-print",
+        value.length >= max && "builder-char-count--full",
+      )}
+      aria-live="polite"
+    >
+      {value.length} / {max}
+    </p>
+  );
+}
 
 function autoGrow(event: React.FormEvent<HTMLTextAreaElement>) {
   const el = event.currentTarget;
@@ -253,6 +288,8 @@ export function EditableInvoiceCard({
   onLogoFile,
   className,
   currencySelect,
+  clientPicker,
+  servicePicker,
   stampRepositioning = false,
   onStampChange,
   onExitStampReposition,
@@ -263,6 +300,10 @@ export function EditableInvoiceCard({
   onLogoFile: (file: File | null) => void;
   className?: string;
   currencySelect?: ReactNode;
+  /** Optional "pick a previous client" control shown under Billed to. */
+  clientPicker?: ReactNode;
+  /** Optional "add a saved service" control beside Add Item. */
+  servicePicker?: ReactNode;
   stampRepositioning?: boolean;
   onStampChange?: (stamp: InvoiceStamp) => void;
   onExitStampReposition?: () => void;
@@ -281,6 +322,7 @@ export function EditableInvoiceCard({
   const accentVars = computeAccentVars(accentHex);
   const notesEmpty = !invoice.notes.trim();
   const referenceEmpty = !invoice.reference.trim();
+  const errors = getBuilderFieldErrors(invoice);
   const footerVisible =
     Boolean(invoice.business.name.trim()) ||
     Boolean(invoice.business.email.trim());
@@ -333,8 +375,16 @@ export function EditableInvoiceCard({
               className="sr-only"
               onChange={(event) => {
                 const file = event.target.files?.[0] ?? null;
-                onLogoFile(file);
                 event.target.value = "";
+                if (file && !LOGO_TYPES.includes(file.type)) {
+                  toast.error("Logo must be a PNG, JPG or SVG image");
+                  return;
+                }
+                if (file && file.size > INVOICE_LIMITS.logoBytes) {
+                  toast.error("Logo must be 2 MB or smaller");
+                  return;
+                }
+                onLogoFile(file);
               }}
             />
             {invoice.logoDataUrl ? (
@@ -373,7 +423,15 @@ export function EditableInvoiceCard({
             )}
             <h2 className="builder-title">INVOICE</h2>
             <input
-              className="builder-field builder-invoice-no"
+              className={cn(
+                "builder-field builder-invoice-no",
+                errors.invoiceNumber && "builder-field--invalid",
+              )}
+              maxLength={INVOICE_LIMITS.invoiceNumber}
+              aria-invalid={errors.invoiceNumber ? true : undefined}
+              aria-describedby={
+                errors.invoiceNumber ? "builder-err-invoice-no" : undefined
+              }
               value={invoice.invoiceNumber}
               onChange={(event) =>
                 dispatch({
@@ -384,11 +442,16 @@ export function EditableInvoiceCard({
               placeholder="INV-001"
               aria-label="Invoice number"
             />
+            <FieldIssue
+              id="builder-err-invoice-no"
+              message={errors.invoiceNumber}
+            />
             <input
               className={cn(
                 "builder-field builder-reference",
                 referenceEmpty && "builder-empty-print",
               )}
+              maxLength={INVOICE_LIMITS.reference}
               value={invoice.reference}
               onChange={(event) =>
                 dispatch({
@@ -404,6 +467,7 @@ export function EditableInvoiceCard({
           <div className="builder-company text-right">
             <input
               className="builder-field text-base font-bold text-[#0F172A] text-right"
+              maxLength={INVOICE_LIMITS.name}
               value={invoice.business.name}
               onChange={(event) =>
                 dispatch({
@@ -417,6 +481,7 @@ export function EditableInvoiceCard({
             <textarea
               className="builder-field builder-field--area builder-field--muted mt-1 text-right"
               rows={2}
+              maxLength={INVOICE_LIMITS.address}
               value={invoice.business.address}
               onChange={(event) =>
                 dispatch({
@@ -429,8 +494,16 @@ export function EditableInvoiceCard({
               aria-label="Business address"
             />
             <input
-              className="builder-field builder-field--muted text-right"
+              className={cn(
+                "builder-field builder-field--muted text-right",
+                errors.businessEmail && "builder-field--invalid",
+              )}
               type="email"
+              maxLength={INVOICE_LIMITS.email}
+              aria-invalid={errors.businessEmail ? true : undefined}
+              aria-describedby={
+                errors.businessEmail ? "builder-err-business-email" : undefined
+              }
               value={invoice.business.email}
               onChange={(event) =>
                 dispatch({
@@ -441,17 +514,22 @@ export function EditableInvoiceCard({
               placeholder="your@email.com"
               aria-label="Business email"
             />
+            <FieldIssue
+              id="builder-err-business-email"
+              message={errors.businessEmail}
+            />
             <input
               className={cn(
                 "builder-field builder-field--muted text-right",
                 !invoice.business.phone.trim() && "builder-empty-print",
               )}
               type="tel"
+              maxLength={INVOICE_LIMITS.phone}
               value={invoice.business.phone}
               onChange={(event) =>
                 dispatch({
                   type: "patchBusiness",
-                  patch: { phone: event.target.value },
+                  patch: { phone: sanitizePhone(event.target.value) },
                 })
               }
               placeholder="Phone Number"
@@ -468,11 +546,17 @@ export function EditableInvoiceCard({
               </span>
               <input
                 className="builder-field builder-field--muted w-auto min-w-[8rem] text-right"
+                maxLength={INVOICE_LIMITS.vatNumber}
                 value={invoice.business.vatNumber}
                 onChange={(event) =>
                   dispatch({
                     type: "patchBusiness",
-                    patch: { vatNumber: event.target.value },
+                    patch: {
+                      vatNumber: sanitizeAlphanumeric(
+                        event.target.value,
+                        INVOICE_LIMITS.vatNumber,
+                      ),
+                    },
                   })
                 }
                 placeholder="Add VAT number"
@@ -484,11 +568,17 @@ export function EditableInvoiceCard({
                 "builder-field builder-field--muted text-right mt-0.5",
                 !companyFilled && "builder-empty-print",
               )}
+              maxLength={INVOICE_LIMITS.companyNumber}
               value={invoice.business.companyNumber}
               onChange={(event) =>
                 dispatch({
                   type: "patchBusiness",
-                  patch: { companyNumber: event.target.value },
+                  patch: {
+                    companyNumber: sanitizeAlphanumeric(
+                      event.target.value,
+                      INVOICE_LIMITS.companyNumber,
+                    ),
+                  },
                 })
               }
               placeholder="Company no. (optional)"
@@ -500,8 +590,10 @@ export function EditableInvoiceCard({
         <div className="builder-billed">
           <div>
             <p className="builder-label">Billed to</p>
+            {clientPicker}
             <input
               className="builder-field mt-2 font-semibold text-[#0F172A]"
+              maxLength={INVOICE_LIMITS.name}
               value={invoice.customer.name}
               onChange={(event) =>
                 dispatch({
@@ -515,6 +607,7 @@ export function EditableInvoiceCard({
             <textarea
               className="builder-field builder-field--area builder-field--muted mt-1"
               rows={2}
+              maxLength={INVOICE_LIMITS.address}
               value={invoice.customer.address}
               onChange={(event) =>
                 dispatch({
@@ -527,8 +620,16 @@ export function EditableInvoiceCard({
               aria-label="Client address"
             />
             <input
-              className="builder-field builder-field--muted"
+              className={cn(
+                "builder-field builder-field--muted",
+                errors.customerEmail && "builder-field--invalid",
+              )}
               type="email"
+              maxLength={INVOICE_LIMITS.email}
+              aria-invalid={errors.customerEmail ? true : undefined}
+              aria-describedby={
+                errors.customerEmail ? "builder-err-client-email" : undefined
+              }
               value={invoice.customer.email}
               onChange={(event) =>
                 dispatch({
@@ -538,6 +639,10 @@ export function EditableInvoiceCard({
               }
               placeholder="client@email.com"
               aria-label="Client email"
+            />
+            <FieldIssue
+              id="builder-err-client-email"
+              message={errors.customerEmail}
             />
           </div>
 
@@ -564,8 +669,16 @@ export function EditableInvoiceCard({
               <p className="builder-label">Due date</p>
               <div className="builder-date-field mt-2">
                 <input
-                  className="builder-field builder-date-input font-medium text-[#0F172A]"
+                  className={cn(
+                    "builder-field builder-date-input font-medium text-[#0F172A]",
+                    errors.dueDate && "builder-field--invalid",
+                  )}
                   type="date"
+                  min={invoice.issueDate || undefined}
+                  aria-invalid={errors.dueDate ? true : undefined}
+                  aria-describedby={
+                    errors.dueDate ? "builder-err-due-date" : undefined
+                  }
                   value={invoice.dueDate}
                   onChange={(event) =>
                     dispatch({
@@ -577,6 +690,7 @@ export function EditableInvoiceCard({
                 />
                 <Calendar className="builder-date-icon no-print" aria-hidden />
               </div>
+              <FieldIssue id="builder-err-due-date" message={errors.dueDate} />
             </div>
             <div>
               <p className="builder-label">Payment terms</p>
@@ -651,6 +765,7 @@ export function EditableInvoiceCard({
                     <textarea
                       className="builder-field builder-field--area"
                       rows={1}
+                      maxLength={INVOICE_LIMITS.itemDescription}
                       value={item.description}
                       onChange={(event) =>
                         dispatch({
@@ -663,10 +778,15 @@ export function EditableInvoiceCard({
                       placeholder="Service or Product"
                       aria-label="Description"
                     />
+                    <CharCount
+                      value={item.description}
+                      max={INVOICE_LIMITS.itemDescription}
+                    />
                   </td>
                   <td className="num builder-col-qty" data-label="Qty">
                     <LineItemPlainNumberInput
                       value={item.quantity}
+                      max={INVOICE_LIMITS.maxQuantity}
                       ariaLabel="Quantity"
                       className="text-[#0F172A]"
                       onCommit={(quantity) =>
@@ -794,10 +914,19 @@ export function EditableInvoiceCard({
             type="button"
             className="builder-add-item clay"
             onClick={() => dispatch({ type: "addItem" })}
+            disabled={invoice.items.length >= INVOICE_LIMITS.maxLineItems}
+            title={
+              invoice.items.length >= INVOICE_LIMITS.maxLineItems
+                ? `Up to ${INVOICE_LIMITS.maxLineItems} items per invoice`
+                : undefined
+            }
           >
             <Plus className="builder-add-item-icon" aria-hidden />
             Add Item
           </button>
+          {invoice.items.length < INVOICE_LIMITS.maxLineItems
+            ? servicePicker
+            : null}
         </div>
 
         <dl className="builder-totals">
@@ -863,6 +992,7 @@ export function EditableInvoiceCard({
           <textarea
             className="builder-field builder-field--area builder-field--muted mt-1.5"
             rows={1}
+            maxLength={INVOICE_LIMITS.notes}
             value={invoice.notes}
             onChange={(event) =>
               dispatch({
@@ -874,6 +1004,7 @@ export function EditableInvoiceCard({
             placeholder="Thank you for your business!"
             aria-label="Notes"
           />
+          <CharCount value={invoice.notes} max={INVOICE_LIMITS.notes} />
         </section>
 
         <section
@@ -888,6 +1019,7 @@ export function EditableInvoiceCard({
               <span className="builder-payment-label">Account Holder</span>
               <input
                 className="builder-field builder-field--muted"
+                maxLength={INVOICE_LIMITS.accountHolder}
                 value={invoice.payment.accountHolder}
                 onChange={(event) =>
                   dispatch({
@@ -903,6 +1035,7 @@ export function EditableInvoiceCard({
               <span className="builder-payment-label">Bank Name</span>
               <input
                 className="builder-field builder-field--muted"
+                maxLength={INVOICE_LIMITS.bankName}
                 value={invoice.payment.bankName}
                 onChange={(event) =>
                   dispatch({
@@ -918,11 +1051,17 @@ export function EditableInvoiceCard({
               <span className="builder-payment-label">Account/IBAN</span>
               <input
                 className="builder-field builder-field--muted"
+                maxLength={INVOICE_LIMITS.accountIban}
                 value={invoice.payment.accountIban}
                 onChange={(event) =>
                   dispatch({
                     type: "patchPayment",
-                    patch: { accountIban: event.target.value },
+                    patch: {
+                      accountIban: sanitizeAlphanumeric(
+                        event.target.value,
+                        INVOICE_LIMITS.accountIban,
+                      ),
+                    },
                   })
                 }
                 placeholder="e.g. 12345678"
@@ -933,11 +1072,12 @@ export function EditableInvoiceCard({
               <span className="builder-payment-label">Sort Code/SWIFT</span>
               <input
                 className="builder-field builder-field--muted"
+                maxLength={INVOICE_LIMITS.sortSwift}
                 value={invoice.payment.sortSwift}
                 onChange={(event) =>
                   dispatch({
                     type: "patchPayment",
-                    patch: { sortSwift: event.target.value },
+                    patch: { sortSwift: sanitizeSortSwift(event.target.value) },
                   })
                 }
                 placeholder="e.g. 12-34-56"
@@ -957,6 +1097,7 @@ export function EditableInvoiceCard({
           <textarea
             className="builder-field builder-field--area builder-field--muted mt-1.5"
             rows={2}
+            maxLength={INVOICE_LIMITS.terms}
             value={invoice.terms}
             onChange={(event) =>
               dispatch({
@@ -968,6 +1109,7 @@ export function EditableInvoiceCard({
             placeholder="e.g. Payment due within 30 days of the invoice date"
             aria-label="Terms"
           />
+          <CharCount value={invoice.terms} max={INVOICE_LIMITS.terms} />
         </section>
 
         {footerVisible ? (

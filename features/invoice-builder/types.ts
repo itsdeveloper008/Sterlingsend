@@ -73,6 +73,6 @@ export type BuilderInvoiceAction =
   | { type: "patchCustomer"; patch: Partial<BuilderCustomer> }
   | { type: "patchPayment"; patch: Partial<BuilderPaymentDetails> }
   | { type: "patchItem"; id: string; patch: Partial<InvoiceFormLineItem> }
-  | { type: "addItem" }
+  | { type: "addItem"; item?: Partial<Omit<InvoiceFormLineItem, "id">> }
   | { type: "removeItem"; id: string }
   | { type: "setLogo"; logoDataUrl?: string };

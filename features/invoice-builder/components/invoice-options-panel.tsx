@@ -27,7 +27,13 @@ import {
   normalizeHex,
 } from "@/lib/invoice-accent";
 
-export type SaveStatus = "idle" | "saving" | "saved" | "error" | "needs-client";
+export type SaveStatus =
+  | "idle"
+  | "saving"
+  | "saved"
+  | "error"
+  | "needs-client"
+  | "invalid";
 
 type PanelProps = {
   templateId: string;
@@ -156,6 +162,7 @@ export function InvoiceOptionsPanel({
     if (saveStatus === "saved") return "Saved";
     if (saveStatus === "error") return "Could not save";
     if (saveStatus === "needs-client") return "Add a client name to save";
+    if (saveStatus === "invalid") return "Fix the highlighted fields to save";
     return "Not saved yet";
   })();
 

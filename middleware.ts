@@ -12,6 +12,9 @@ const ADMIN_SLUG_PATH = /^\/[a-fA-F0-9]{32}$/;
 /** Account-only: invoice history, settings, onboarding. */
 const protectedPrefixes = [
   "/onboarding",
+  "/overview",
+  "/clients",
+  "/saved-services",
   "/invoices",
   "/files",
   "/settings",
@@ -75,6 +78,9 @@ export const config = {
   matcher: [
     "/onboarding",
     "/onboarding/:path*",
+    "/overview",
+    "/clients",
+    "/saved-services",
     "/invoices",
     "/invoices/:path*",
     "/files",

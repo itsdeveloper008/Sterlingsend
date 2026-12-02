@@ -6,6 +6,9 @@ import { ChevronRight } from "lucide-react";
 import { routes } from "@/config/routes";
 
 const LABELS: Record<string, string> = {
+  overview: "Home",
+  clients: "Customers",
+  "saved-services": "Saved services",
   invoices: "History",
   settings: "Settings",
   onboarding: "Onboarding",

@@ -43,13 +43,13 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      // No dashboard / CRM / services - History lives at /invoices
-      { source: "/dashboard", destination: "/invoices", permanent: true },
-      { source: "/dashboard/:path*", destination: "/invoices", permanent: true },
-      { source: "/customers", destination: "/invoices", permanent: true },
-      { source: "/customers/:path*", destination: "/invoices", permanent: true },
-      { source: "/services", destination: "/invoices", permanent: true },
-      { source: "/services/:path*", destination: "/invoices", permanent: true },
+      // Legacy paths. Temporary (307) so browsers don't cache them forever.
+      { source: "/dashboard", destination: "/overview", permanent: false },
+      { source: "/dashboard/:path*", destination: "/overview", permanent: false },
+      { source: "/customers", destination: "/clients", permanent: false },
+      { source: "/customers/:path*", destination: "/clients", permanent: false },
+      { source: "/services", destination: "/saved-services", permanent: false },
+      { source: "/services/:path*", destination: "/saved-services", permanent: false },
       // No Pricing until a paid plan exists
       { source: "/pricing", destination: "/", permanent: true },
       { source: "/pricing/:path*", destination: "/", permanent: true },

@@ -16,6 +16,12 @@ export default async function InvoicesPage() {
   let loadError = false;
 
   try {
+    await invoiceService.markOverdueInvoices({ businessId: business.id });
+  } catch (error) {
+    console.error("[invoices] Overdue sweep failed", error);
+  }
+
+  try {
     const result = await invoiceService.getInvoices({
       businessId: business.id,
       limit: PAGE_SIZE,
