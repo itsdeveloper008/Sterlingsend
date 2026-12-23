@@ -136,7 +136,7 @@ export function GuestInvoicePreview() {
   return (
     <GuestShell step={2}>
       <div className="border-b border-[#E2E8F0]/80 bg-white/95 backdrop-blur-md print:hidden">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-[832px] items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <div className="min-w-0">
             <Link
               href={routes.createInvoice}
@@ -183,7 +183,7 @@ export function GuestInvoicePreview() {
         <div
           ref={templateRef}
           id="guest-invoice-pdf-root"
-          className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14"
+          className="mx-auto max-w-[832px] px-4 py-10 sm:px-6 sm:py-14"
         >
           {actionState === "error" ? (
             <div className="mb-6 rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive print:hidden">

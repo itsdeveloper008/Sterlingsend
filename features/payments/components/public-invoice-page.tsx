@@ -115,7 +115,7 @@ export function PublicInvoicePage({
   return (
     <div className="min-h-screen bg-[#F4F7FB] text-[#0F172A]">
       <header className="border-b border-[#E2E8F0]/80 bg-white/90 backdrop-blur-md print:hidden">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-[832px] items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#16C2C6]/10 text-[#16C2C6]">
               <FileText className="h-5 w-5" aria-hidden />
@@ -174,7 +174,7 @@ export function PublicInvoicePage({
       </header>
 
       <main className="bg-[#F3F4F6] print:bg-white">
-        <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+        <div className="mx-auto max-w-[832px] px-4 py-10 sm:px-6 sm:py-14">
           {paymentState === "success" ? (
             <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 print:hidden">
               Payment successful. This invoice is now marked as paid.

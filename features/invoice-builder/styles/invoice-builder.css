@@ -1577,11 +1577,11 @@ button:has(.builder-logo-preview):focus-visible {
 }
 
 @media (max-width: 640px) {
-  .builder-table {
+  :where(.builder-card:not(.builder-card--readonly)) .builder-table {
     table-layout: auto;
   }
 
-  .builder-table thead {
+  :where(.builder-card:not(.builder-card--readonly)) .builder-table thead {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1593,15 +1593,15 @@ button:has(.builder-logo-preview):focus-visible {
     border: 0;
   }
 
-  .builder-table colgroup {
+  :where(.builder-card:not(.builder-card--readonly)) .builder-table colgroup {
     display: none;
   }
 
-  .builder-table tbody {
+  :where(.builder-card:not(.builder-card--readonly)) .builder-table tbody {
     display: block;
   }
 
-  .builder-table tbody tr.builder-item-row {
+  :where(.builder-card:not(.builder-card--readonly)) .builder-table tbody tr.builder-item-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px 12px;
@@ -1612,7 +1612,7 @@ button:has(.builder-logo-preview):focus-visible {
     border-bottom: 1px solid #e2e8f0;
   }
 
-  .builder-table tbody tr.builder-item-row > td {
+  :where(.builder-card:not(.builder-card--readonly)) .builder-table tbody tr.builder-item-row > td {
     display: block;
     width: auto !important;
     min-width: 0;
@@ -1621,20 +1621,20 @@ button:has(.builder-logo-preview):focus-visible {
     text-align: left;
   }
 
-  .builder-table tbody tr.builder-item-row > td.builder-col-desc {
+  :where(.builder-card:not(.builder-card--readonly)) .builder-table tbody tr.builder-item-row > td.builder-col-desc {
     grid-column: 1 / -1;
   }
 
-  .builder-table tbody tr.builder-item-row > td.builder-col-total {
+  :where(.builder-card:not(.builder-card--readonly)) .builder-table tbody tr.builder-item-row > td.builder-col-total {
     grid-column: 1 / -1;
   }
 
-  .builder-table tbody tr.builder-item-row > td.builder-col-remove {
+  :where(.builder-card:not(.builder-card--readonly)) .builder-table tbody tr.builder-item-row > td.builder-col-remove {
     grid-column: 1 / -1;
     justify-self: end;
   }
 
-  .builder-table tbody tr.builder-item-row > td.num::before {
+  :where(.builder-card:not(.builder-card--readonly)) .builder-table tbody tr.builder-item-row > td.num::before {
     content: attr(data-label);
     display: block;
     margin-bottom: 4px;
@@ -1646,18 +1646,18 @@ button:has(.builder-logo-preview):focus-visible {
     text-align: left;
   }
 
-  .builder-table tbody tr.builder-item-row > td.num .builder-num-field,
-  .builder-table tbody tr.builder-item-row > td.num .builder-line-total {
+  :where(.builder-card:not(.builder-card--readonly)) .builder-table tbody tr.builder-item-row > td.num .builder-num-field,
+  :where(.builder-card:not(.builder-card--readonly)) .builder-table tbody tr.builder-item-row > td.num .builder-line-total {
     text-align: left;
   }
 
-  .builder-discount-compound {
+  :where(.builder-card:not(.builder-card--readonly)) .builder-discount-compound {
     width: 100%;
     max-width: 220px;
     margin-left: 0;
   }
 
-  .builder-line-total {
+  :where(.builder-card:not(.builder-card--readonly)) .builder-line-total {
     white-space: normal;
     word-break: break-all;
   }
@@ -1912,11 +1912,11 @@ tr:hover .builder-row-remove {
 }
 
 @media (max-width: 640px) {
-  .builder-totals {
+  :where(.builder-card:not(.builder-card--readonly)) .builder-totals {
     max-width: 100%;
   }
 
-  .builder-total-final {
+  :where(.builder-card:not(.builder-card--readonly)) .builder-total-final {
     min-width: 0;
   }
 }
@@ -2957,4 +2957,94 @@ body.builder-pdf-export .builder-stack-layer {
 
 body.builder-pdf-export .builder-service-picker {
   display: none !important;
+}
+
+/* Read-only sheet (InvoiceSheetPreview: public invoice, guest preview, History).
+   Always the desktop layout, scaled to fit on narrow screens, and without the
+   editor's controls and placeholders, so it matches the downloaded PDF. */
+.invoice-sheet-preview[data-scaled] {
+  overflow: hidden;
+}
+
+.invoice-sheet-preview-fit {
+  transform-origin: top left;
+}
+
+.builder-card--readonly .builder-card-inner {
+  padding: 28px 40px 26px;
+}
+
+.builder-card--readonly .builder-billed {
+  grid-template-columns: 1.35fr 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.builder-card--readonly .builder-payment-grid {
+  grid-template-columns: 1fr 1fr;
+}
+
+.builder-card--readonly .no-print,
+.builder-card--readonly .builder-empty-print,
+.builder-card--readonly .builder-logo-box,
+.builder-card--readonly .builder-row-remove,
+.builder-card--readonly .builder-add-item {
+  display: none !important;
+}
+
+.builder-card--readonly .builder-field::placeholder {
+  color: transparent !important;
+}
+
+.builder-card--readonly .builder-terms-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: none;
+  padding-left: 0;
+}
+
+.builder-card--readonly .builder-date-input {
+  padding-right: 0;
+}
+
+.builder-card--readonly .builder-discount-compound {
+  border: none;
+  background: transparent;
+}
+
+.builder-card--readonly .builder-discount-suffix {
+  border-left: none;
+  background: transparent;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.builder-card--readonly .builder-currency-compact {
+  border: none;
+  background: transparent;
+  padding: 0;
+  max-width: none;
+  height: auto;
+}
+
+.builder-card--readonly .builder-currency-compact::after,
+.builder-card--readonly .builder-currency-compact-code,
+.builder-card--readonly .builder-currency-select--compact {
+  display: none !important;
+}
+
+.builder-card--readonly .builder-currency-print {
+  display: inline !important;
+}
+
+@media print {
+  .invoice-sheet-preview[data-scaled] {
+    height: auto !important;
+    overflow: visible;
+  }
+
+  .invoice-sheet-preview-fit {
+    width: auto !important;
+    transform: none !important;
+  }
 }
