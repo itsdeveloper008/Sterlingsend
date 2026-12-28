@@ -2,8 +2,21 @@ import { NextResponse } from "next/server";
 import { getAdminAuth } from "@/firebase/admin";
 import { isEmailConfigured, sendEmail } from "@/lib/email/resend";
 import { buildPasswordResetEmail } from "@/lib/email/password-reset-email";
+import { routes } from "@/config/routes";
 
 import type { PasswordResetCheck } from "@/features/auth/lib/password-reset";
+
+// www, not the apex: the apex certificate has been unreliable.
+const RESET_PAGE_URL = `https://www.sterlingsend.com${routes.resetPassword}`;
+
+/** Points Firebase's reset link at our own reset page instead of firebaseapp.com. */
+function brandedResetUrl(firebaseLink: string): string {
+  const code = new URL(firebaseLink).searchParams.get("oobCode");
+  if (!code) return firebaseLink;
+  const url = new URL(RESET_PAGE_URL);
+  url.searchParams.set("oobCode", code);
+  return url.toString();
+}
 
 // Per-instance throttle so this endpoint can't be used to flood an inbox.
 const RESEND_COOLDOWN_MS = 60 * 1000;
@@ -62,7 +75,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const resetUrl = await getAdminAuth().generatePasswordResetLink(email);
+    const resetUrl = brandedResetUrl(await getAdminAuth().generatePasswordResetLink(email));
     await sendEmail({ to: email, ...buildPasswordResetEmail({ email, resetUrl }) });
     lastSentAt.set(email, now);
     return NextResponse.json({ status, sent: true });

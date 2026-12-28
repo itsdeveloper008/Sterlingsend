@@ -15,6 +15,8 @@ export const routes = {
   login: "/login",
   signup: "/signup",
   forgotPassword: "/forgot-password",
+  /** Where reset emails link to; reads ?oobCode= from the link. */
+  resetPassword: "/reset-password",
   onboarding: "/onboarding",
   /** @deprecated Permanent redirect to /invoices (History) */
   dashboard: "/dashboard",
@@ -69,6 +71,7 @@ export const publicRoutes = [
   routes.login,
   routes.signup,
   routes.forgotPassword,
+  routes.resetPassword,
 ] as const;
 
 export const authRoutes = [

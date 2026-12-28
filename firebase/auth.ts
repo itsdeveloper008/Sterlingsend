@@ -10,6 +10,8 @@ import {
   createUserWithEmailAndPassword,
   signOut,
   sendPasswordResetEmail,
+  verifyPasswordResetCode,
+  confirmPasswordReset,
   updateProfile,
   type User as FirebaseUser,
   type Auth,
@@ -112,6 +114,15 @@ export async function logOut() {
 
 export async function resetPassword(email: string) {
   await sendPasswordResetEmail(getFirebaseAuth(), email);
+}
+
+/** Checks a reset link's code and returns the account email it belongs to. */
+export async function checkPasswordResetCode(code: string) {
+  return verifyPasswordResetCode(getFirebaseAuth(), code);
+}
+
+export async function setNewPassword(code: string, newPassword: string) {
+  await confirmPasswordReset(getFirebaseAuth(), code, newPassword);
 }
 
 export async function getIdToken(user: FirebaseUser, forceRefresh = false) {
