@@ -36,10 +36,11 @@ export function ForgotPasswordForm() {
       const check = await fetch("/api/auth/password-reset", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, send: true }),
       });
       const result = (await check.json()) as {
         status?: PasswordResetCheck;
+        sent?: boolean;
         error?: string;
       };
       if (!check.ok || !result.status) {
@@ -59,7 +60,8 @@ export function ForgotPasswordForm() {
         return;
       }
 
-      await forgotPassword(email);
+      // The site sends a branded email when it can; otherwise Firebase does.
+      if (!result.sent) await forgotPassword(email);
       setSent(true);
       toast.success("Password reset email sent");
     } catch (error) {
