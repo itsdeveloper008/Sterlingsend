@@ -15,6 +15,8 @@ import { checkPasswordResetCode, setNewPassword } from "@/firebase/auth";
 import { getAuthErrorMessage } from "@/features/auth/lib/auth-errors";
 import { PageDescription, PageTitle } from "@/components/design-system/typography";
 
+const FIREBASE_ACTION_URL = "https://sterlingsend.firebaseapp.com/__/auth/action";
+
 type LinkState =
   | { kind: "checking" }
   | { kind: "valid"; email: string }
@@ -35,7 +37,12 @@ function linkErrorMessage(error: unknown) {
 
 /** Our own page for the link in the reset email, replacing Firebase's default one. */
 export function ResetPasswordForm() {
-  const code = useSearchParams().get("oobCode") ?? "";
+  const searchParams = useSearchParams();
+  const code = searchParams.get("oobCode") ?? "";
+  // Firebase's own emails also link here (it's the project's action URL);
+  // anything other than a password reset goes on to Firebase's handler.
+  const mode = searchParams.get("mode");
+  const otherAction = mode !== null && mode !== "resetPassword";
   const [link, setLink] = useState<LinkState>(
     code
       ? { kind: "checking" }
@@ -49,6 +56,10 @@ export function ResetPasswordForm() {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
+    if (otherAction) {
+      window.location.replace(`${FIREBASE_ACTION_URL}?${searchParams.toString()}`);
+      return;
+    }
     if (!code) return;
     let cancelled = false;
     checkPasswordResetCode(code)
@@ -57,7 +68,7 @@ export function ResetPasswordForm() {
     return () => {
       cancelled = true;
     };
-  }, [code]);
+  }, [code, otherAction, searchParams]);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
