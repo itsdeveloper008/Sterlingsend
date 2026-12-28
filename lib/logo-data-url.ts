@@ -1,6 +1,6 @@
 "use client";
 
-import { removeLogoBackground } from "@/lib/logo-background";
+import { trimLogo } from "@/lib/logo-trim";
 
 /** Largest stored logo edge in px; plenty for the invoice header and PDF. */
 const MAX_EDGE = 512;
@@ -16,15 +16,15 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-/** Makes a flat background transparent and trims the margins, in place. */
-function clearBackground(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
+/** Crops the empty margin round the logo off the canvas, in place. */
+function cropMargin(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
   const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  const cleared = removeLogoBackground(pixels);
-  if (!cleared) return;
-  canvas.width = cleared.width;
-  canvas.height = cleared.height;
+  const cropped = trimLogo(pixels);
+  if (!cropped) return;
+  canvas.width = cropped.width;
+  canvas.height = cropped.height;
   ctx.putImageData(
-    new ImageData(new Uint8ClampedArray(cleared.data), cleared.width, cleared.height),
+    new ImageData(new Uint8ClampedArray(cropped.data), cropped.width, cropped.height),
     0,
     0,
   );
@@ -33,7 +33,7 @@ function clearBackground(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2
 /**
  * Downscale a logo file in the browser and return it as a data URL, so the
  * business record can hold it directly (no Cloud Storage bucket needed).
- * A flat background is made transparent so the logo sits cleanly on any invoice.
+ * Empty space round the logo is cropped off so it fills its place on the invoice.
  */
 export async function logoFileToDataUrl(file: File): Promise<string> {
   const objectUrl = URL.createObjectURL(file);
@@ -48,7 +48,7 @@ export async function logoFileToDataUrl(file: File): Promise<string> {
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Could not process that image");
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    clearBackground(canvas, ctx);
+    cropMargin(canvas, ctx);
 
     // PNG keeps transparency; fall back to WebP (also transparent) if too large.
     let dataUrl = canvas.toDataURL("image/png");
