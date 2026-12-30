@@ -15,7 +15,7 @@ export function HomeHeroSection() {
         </p>
         <p className="home-hero-chip">Invoicing and PDF toolkit</p>
         <h1 className="home-hero-h1">
-          Invoices and every PDF tool you need, in one place
+          Free UK invoice generator and PDF tools
         </h1>
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
           <Link

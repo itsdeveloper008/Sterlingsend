@@ -5,7 +5,7 @@ import { LateInterestCalculator } from "@/features/guides/components/late-intere
 import { routes } from "@/config/routes";
 import { pageSocialMetadata } from "@/lib/seo/open-graph";
 
-const title = "Late payment interest calculator";
+const title = "Late Payment Interest Calculator UK";
 const description =
   "Estimate UK statutory interest and fixed compensation under the Late Payment of Commercial Debts Act. Enter the Bank of England base rate that applies.";
 
@@ -22,7 +22,7 @@ export default function LatePaymentInterestPage() {
       <article className="mx-auto max-w-2xl px-4 py-16 sm:px-6 lg:py-24">
         <p className="text-sm font-medium text-[var(--brand-700)]">Calculator</p>
         <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-          Late payment interest calculator
+          UK late payment interest calculator
         </h1>
         <p className="mt-4 text-base text-[var(--body-text)]">
           Short answer: for many business-to-business debts in the UK, you can

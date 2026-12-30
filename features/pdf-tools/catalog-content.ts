@@ -3,6 +3,8 @@ export type PrivacyTag =
   | "Sends text to a translation service"
   | "Downloads language data on first use";
 
+import { TOOL_DETAILS, TOOL_SEO_TITLES } from "./catalog-details";
+
 export type ToolFaq = { question: string; answer: string };
 
 export type ToolContent = {
@@ -11,6 +13,11 @@ export type ToolContent = {
   seoDescription: string;
   steps: [string, string, string];
   faq: ToolFaq[];
+  /** One line shown under the heading: where the file is processed. */
+  privacyNote: string;
+  /** Long-form paragraphs; empty for tools without hand-written copy. */
+  about: string[];
+  uses: string[];
 };
 
 type Accept = "pdf" | "image" | "pdf-or-image" | "word" | "html";
@@ -30,12 +37,16 @@ function fileLimitSentence(minFiles: number, maxFiles: number) {
       : `Add at least ${minFiles} files.`;
   }
   if (minFiles === maxFiles) {
-    return `Uses ${minFiles} file${minFiles === 1 ? "" : "s"}.`;
+    return minFiles === 1
+      ? "It works on one file at a time."
+      : `It works on ${minFiles} files at once.`;
   }
   if (minFiles === 0) {
-    return `Uses up to ${maxFiles} file${maxFiles === 1 ? "" : "s"}.`;
+    return maxFiles === 1
+      ? "Use one file, or paste your markup instead."
+      : `You can add up to ${maxFiles} files.`;
   }
-  return `Accepts ${minFiles} to ${maxFiles} files.`;
+  return `You can add ${minFiles} to ${maxFiles} files at once.`;
 }
 
 /** Search snippets show roughly 140-160 characters. */
@@ -75,28 +86,29 @@ export function buildToolContent(input: {
     privacyTag = "Downloads language data on first use";
   }
 
-  const seoTitle =
-    input.title.length <= 50 ? input.title : input.title.slice(0, 50);
-  const seoDescription = (() => {
-    const privacyNote =
-      privacyTag === "Sends text to a translation service"
-        ? "Extracted text is sent to a translation service."
-        : privacyTag === "Downloads language data on first use"
-          ? "Runs in your browser; language data may download on first use."
-          : "Runs in your browser.";
-    return fitMetaDescription(
-      [input.description, limits, privacyNote],
+  const details = TOOL_DETAILS[input.slug];
+  const seoTitle = TOOL_SEO_TITLES[input.slug] ?? input.title;
+  const privacyNote =
+    privacyTag === "Sends text to a translation service"
+      ? "The text of your PDF is sent to a translation service to be translated. The file itself is not stored."
+      : privacyTag === "Downloads language data on first use"
+        ? "Runs in your browser, so your file stays on your device. Language data downloads the first time you use a language."
+        : "Runs in your browser, so your file stays on your device and is never uploaded.";
+  const seoDescription =
+    details?.seoDescription ??
+    fitMetaDescription(
       [
-        "Free, no sign-up needed.",
-        "Download the result when finished.",
-        "Works on any device.",
+        input.description,
+        privacyTag === "Sends text to a translation service"
+          ? "Text is sent to a translation service."
+          : "Your file stays on your device.",
       ],
+      ["Free, with no sign-up.", "Works on any device."],
     );
-  })();
 
-  const steps: [string, string, string] = [
-    `Choose your ${accept}. ${limits}`,
-    "Set any options the tool shows, then start processing.",
+  const steps: [string, string, string] = details?.steps ?? [
+    `Add your ${accept}. ${limits}`,
+    "Adjust the options shown for this tool, then run it.",
     "Download the finished file from this page.",
   ];
 
@@ -136,6 +148,9 @@ export function buildToolContent(input: {
     seoTitle,
     seoDescription,
     steps,
-    faq: faq.slice(0, 4),
+    faq: details?.faq ?? faq.slice(0, 4),
+    privacyNote,
+    about: details?.about ?? [],
+    uses: details?.uses ?? [],
   };
 }

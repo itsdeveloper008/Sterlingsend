@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { InvoiceBuilderPage } from "@/features/invoice-builder";
+import { CreateInvoiceGuide } from "@/features/invoice-builder/components/create-invoice-guide";
 import { siteConfig } from "@/config/site";
 import { getCurrentUserContext } from "@/actions/auth.actions";
 import { invoiceService } from "@/services/invoice.service";
 import { serializeInvoice } from "@/features/invoices/lib/serialize";
 import type { SerializedInvoice } from "@/features/invoices/lib/format";
 
-const title = "Create an invoice";
+const title = "Free UK VAT Invoice Generator, No Sign-Up";
 const description =
-  "Create a UK invoice with VAT in minutes. Pick from 9 templates, add your logo and items, then download or print a PDF. Free, no account needed to start.";
+  "Free UK invoice generator for VAT and non-VAT invoices. Add your logo and items, pick a template, then download, print or share the PDF. No sign-up needed.";
 
 export const metadata: Metadata = {
   title,
@@ -56,6 +57,7 @@ export default async function CreateInvoicePage({
       <InvoiceBuilderPage
         editId={edit ?? null}
         initialInvoice={initialInvoice}
+        belowSheet={edit ? null : <CreateInvoiceGuide />}
       />
     </div>
   );

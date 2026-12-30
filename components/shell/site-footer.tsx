@@ -6,7 +6,24 @@ import { Logo } from "@/components/design-system/logo";
 import { PDF_TOOLS } from "@/features/pdf-tools/catalog";
 import { CookieSettingsButton } from "@/components/shell/cookie-settings-button";
 
-const popularTools = PDF_TOOLS.filter((t) => t.status === "ready").slice(0, 6);
+/** The tools people use most, in the order the homepage shows them. */
+const POPULAR_TOOL_SLUGS = [
+  "merge-pdf",
+  "split-pdf",
+  "compress-pdf",
+  "pdf-to-word",
+  "word-to-pdf",
+  "sign-pdf",
+];
+const popularTools = POPULAR_TOOL_SLUGS.map((slug) =>
+  PDF_TOOLS.find((t) => t.slug === slug),
+).filter((t) => t !== undefined);
+
+const guideLinks = [
+  { href: routes.guideUkInvoice, label: "What a UK invoice must include" },
+  { href: routes.calcVat, label: "VAT calculator" },
+  { href: routes.calcLateInterest, label: "Late payment interest" },
+];
 
 const linkClass =
   "text-[15px] text-teal-50/90 transition-colors hover:text-white";
@@ -46,7 +63,7 @@ export function SiteFooter() {
       </div>
 
       {/* Link columns */}
-      <div className="mx-auto grid w-full max-w-[1200px] gap-10 px-4 pb-14 pt-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="mx-auto grid w-full max-w-[1200px] gap-10 px-4 pb-14 pt-14 sm:px-6 sm:grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
         <div>
           <Logo href={routes.home} size={36} tone="onDark" />
           <p className="mt-4 max-w-xs text-[15px] leading-[1.7] text-teal-100/80">
@@ -100,11 +117,31 @@ export function SiteFooter() {
           </ul>
         </nav>
 
-        <nav aria-label="Legal">
+        <nav aria-label="Guides">
           <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-white">
-            Legal
+            Guides
           </h2>
           <ul className="mt-5 space-y-3">
+            {guideLinks.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className={linkClass}>
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <nav aria-label="Company">
+          <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-white">
+            Company
+          </h2>
+          <ul className="mt-5 space-y-3">
+            <li>
+              <Link href={routes.about} className={linkClass}>
+                About
+              </Link>
+            </li>
             <li>
               <Link href={routes.privacy} className={linkClass}>
                 Privacy

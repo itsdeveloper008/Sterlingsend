@@ -3,9 +3,9 @@ import { HomePage, MarketingShell } from "@/features/marketing";
 import { siteConfig } from "@/config/site";
 import { defaultOgImage } from "@/lib/seo/open-graph";
 
-const title = "Free invoice maker and PDF tools";
+const title = "Free UK Invoice Generator & PDF Tools";
 const description =
-  "Free UK invoice generator and 32 PDF tools. Create VAT invoices, download PDFs, and merge, compress or convert files. No login needed; sign up to save history.";
+  "Free UK invoice generator: create VAT and non-VAT invoices and download a PDF, no sign-up. Plus 32 free PDF tools to merge, compress, convert and sign files.";
 
 export const metadata: Metadata = {
   title,

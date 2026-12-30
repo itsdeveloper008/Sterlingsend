@@ -6,7 +6,7 @@ import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
 import { pageSocialMetadata } from "@/lib/seo/open-graph";
 
-const title = "UK VAT calculator";
+const title = "UK VAT Calculator: Add or Remove VAT";
 const description =
   "Free UK VAT calculator. Add or remove VAT from a net or gross amount at 20%, 5% or 0%, with reverse VAT to check your figures. Simple and works on any device.";
 

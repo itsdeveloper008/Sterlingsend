@@ -96,7 +96,8 @@ function PdfToolsMegaMenu({
   }, []);
 
   const updatePosition = useCallback(() => {
-    const el = triggerRef.current;
+    // Centre on the whole "PDF tools" link + chevron group.
+    const el = wrapRef.current ?? triggerRef.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
     const width = Math.min(760, window.innerWidth - 32);
@@ -198,21 +199,32 @@ function PdfToolsMegaMenu({
       : null;
 
   return (
-    <div ref={wrapRef} className="relative">
+    <div ref={wrapRef} className="relative inline-flex items-center">
+      {/* A real link so crawlers reach /tools; the chevron opens the menu. */}
+      <Link
+        href={routes.tools}
+        className={cn(
+          "ss-nav-link ss-nav-link--split",
+          (open || active) && "is-active",
+        )}
+        aria-current={active ? "page" : undefined}
+      >
+        PDF tools
+      </Link>
       <button
         ref={triggerRef}
         type="button"
-        className={cn(
-          "ss-nav-link inline-flex items-center gap-1",
-          (open || active) && "is-active",
-        )}
+        className="ss-nav-link ss-nav-chevron"
+        aria-label="Show PDF tools menu"
         aria-expanded={open}
         aria-haspopup="true"
         aria-controls={panelId}
         onClick={() => onOpenChange(!open)}
       >
-        PDF tools
-        <ChevronDown className="h-3.5 w-3.5 opacity-70" aria-hidden />
+        <ChevronDown
+          className={cn("h-3.5 w-3.5 opacity-70 transition-transform", open && "rotate-180")}
+          aria-hidden
+        />
       </button>
       {panel}
     </div>

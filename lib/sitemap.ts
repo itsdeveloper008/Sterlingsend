@@ -1,6 +1,7 @@
 import { siteConfig } from "@/config/site";
 import { routes } from "@/config/routes";
 import { PDF_TOOLS } from "@/features/pdf-tools/catalog";
+import { TRADE_TEMPLATE_PAGES } from "@/features/templates/lib/trade-pages";
 
 type SitemapEntry = {
   path: string;
@@ -19,9 +20,17 @@ export const PAGE_ENTRIES: SitemapEntry[] = [
   { path: routes.createInvoice, changeFrequency: "weekly", priority: 0.9 },
   { path: routes.tools, changeFrequency: "weekly", priority: 0.9 },
   { path: routes.templates, changeFrequency: "monthly", priority: 0.8 },
+  ...TRADE_TEMPLATE_PAGES.map(
+    (page): SitemapEntry => ({
+      path: `${routes.templates}/${page.slug}`,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    }),
+  ),
   { path: routes.guideUkInvoice, changeFrequency: "monthly", priority: 0.7 },
   { path: routes.calcVat, changeFrequency: "monthly", priority: 0.7 },
   { path: routes.calcLateInterest, changeFrequency: "monthly", priority: 0.7 },
+  { path: routes.about, changeFrequency: "monthly", priority: 0.4 },
   { path: routes.privacy, changeFrequency: "monthly", priority: 0.3 },
   { path: routes.terms, changeFrequency: "monthly", priority: 0.3 },
   { path: routes.cookies, changeFrequency: "monthly", priority: 0.3 },

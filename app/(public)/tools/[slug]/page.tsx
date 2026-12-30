@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { ShieldCheck } from "lucide-react";
 import { MarketingShell } from "@/features/marketing";
 import { getToolBySlug, PDF_TOOLS } from "@/features/pdf-tools";
 import { ToolWorkspaceLazy } from "@/features/pdf-tools/components/tool-workspace-lazy";
@@ -111,10 +112,36 @@ export default async function PublicToolPage({
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
           {tool.description}
         </p>
+        <p className="mt-2 inline-flex max-w-2xl items-start gap-2 text-sm font-medium text-[var(--brand-700)]">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+          {tool.privacyNote}
+        </p>
 
         <div className="ss-calm-zone mt-8">
           <ToolWorkspaceLazy tool={tool} />
         </div>
+
+        {tool.about.length > 0 ? (
+          <section className="mt-12 max-w-2xl">
+            <h2 className="type-h2 text-foreground">About {tool.title}</h2>
+            <div className="mt-4 space-y-3 text-muted-foreground">
+              {tool.about.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {tool.uses.length > 0 ? (
+          <section className="mt-10 max-w-2xl">
+            <h2 className="type-h2 text-foreground">Common uses</h2>
+            <ul className="mt-4 list-disc space-y-2 pl-5 text-muted-foreground">
+              {tool.uses.map((use) => (
+                <li key={use}>{use}</li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         <section className="mt-12 max-w-2xl">
           <h2 className="type-h2 text-foreground">How it works</h2>

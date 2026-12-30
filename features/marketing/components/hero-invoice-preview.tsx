@@ -180,7 +180,7 @@ export function HeroInvoicePreview() {
                   <section className="builder-section builder-terms">
                     <h3 className="builder-section-title">Terms</h3>
                     <p className="mt-1.5 text-[14px] text-[#334155]">
-                      Payment due within 30 days of the invoice date.
+                      Payment due within 14 days of the invoice date.
                     </p>
                   </section>
 

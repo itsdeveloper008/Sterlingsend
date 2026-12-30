@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Download, Loader2, MoreHorizontal, Share2 } from "lucide-react";
 import { toast } from "sonner";
@@ -93,9 +93,12 @@ function serializedToBuilder(doc: SerializedInvoice) {
 export function InvoiceBuilderPage({
   editId = null,
   initialInvoice = null,
+  belowSheet = null,
 }: {
   editId?: string | null;
   initialInvoice?: SerializedInvoice | null;
+  /** Server-rendered content under the workspace (help text, links). */
+  belowSheet?: ReactNode;
 }) {
   const { user, loading: authLoading } = useAuth();
   const skipClearOnMount = Boolean(initialInvoice);
@@ -508,7 +511,7 @@ export function InvoiceBuilderPage({
       <SiteHeader />
 
       <div className="builder-intro no-print">
-        <h1>Create an invoice</h1>
+        <h1>Free UK VAT invoice generator</h1>
         <p>
           Fill it in, pick a template, download the PDF. No signup needed.
         </p>
@@ -586,6 +589,8 @@ export function InvoiceBuilderPage({
           <InvoiceOptionsPanel {...panelProps} />
         </div>
       </div>
+
+      {belowSheet}
 
       <div className="builder-mobile-bar no-print">
         <button

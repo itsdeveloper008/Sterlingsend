@@ -35,11 +35,21 @@ export type PdfTool = {
   seoDescription: string;
   steps: [string, string, string];
   faq: ToolFaq[];
+  privacyNote: string;
+  about: string[];
+  uses: string[];
 };
 
 type PdfToolSeed = Omit<
   PdfTool,
-  "privacyTag" | "seoTitle" | "seoDescription" | "steps" | "faq"
+  | "privacyTag"
+  | "seoTitle"
+  | "seoDescription"
+  | "steps"
+  | "faq"
+  | "privacyNote"
+  | "about"
+  | "uses"
 >;
 
 function defineTool(seed: PdfToolSeed): PdfTool {

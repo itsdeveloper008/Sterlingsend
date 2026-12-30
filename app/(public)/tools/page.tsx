@@ -6,7 +6,7 @@ import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
 
 const toolCount = PDF_TOOLS.length;
-const title = "PDF tools";
+const title = `${toolCount} Free PDF Tools, No Sign-Up`;
 const description = `${toolCount} free PDF tools: merge, split, compress, convert, sign, edit and more. Most run right in your browser, so files stay on your device. No account required.`;
 
 export const metadata: Metadata = {
@@ -31,7 +31,7 @@ export default function PublicToolsPage() {
     <MarketingShell>
       <div className="ss-section border-b border-border-subtle bg-background">
         <div className="bonsai-container">
-          <h1 className="bonsai-h1">PDF tools</h1>
+          <h1 className="bonsai-h1">Free PDF tools</h1>
           <p className="bonsai-lead mt-4 max-w-2xl">
             {toolCount} tools for everyday PDF jobs. Search or browse by
             category. Most tools keep your files on your device.

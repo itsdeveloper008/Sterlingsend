@@ -474,6 +474,20 @@
     background: var(--brand-700);
   }
 
+  /* "PDF tools" link + separate chevron that opens the mega menu */
+  .ss-nav-link--split {
+    padding-right: 6px;
+  }
+
+  .ss-nav-link--split.is-active::after {
+    right: 6px;
+  }
+
+  .ss-nav-chevron {
+    width: 30px;
+    padding: 0;
+  }
+
   .ss-nav-icon-btn {
     width: 44px !important;
     height: 44px !important;
