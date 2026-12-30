@@ -111,6 +111,12 @@ export default function RootLayout({
               logo: `${siteConfig.canonicalUrl}/brand/icon-512.png`,
               email: siteConfig.supportEmail,
               areaServed: "GB",
+              parentOrganization: {
+                "@type": "Organization",
+                name: "Onixs",
+                legalName: "Onixs AI Limited",
+                url: "https://onixs.ai",
+              },
             },
             {
               "@context": "https://schema.org",

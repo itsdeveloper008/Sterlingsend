@@ -169,7 +169,12 @@ export function SiteFooter() {
           <p>
             © {year} {siteConfig.name}. All rights reserved.
           </p>
-          <p>Made for UK invoicing and browser PDF tools.</p>
+          <p>
+            {siteConfig.name} is a product of{" "}
+            <Link href={routes.about} className="underline underline-offset-2 hover-fine:hover:text-white">
+              Onixs AI Limited
+            </Link>
+          </p>
         </div>
       </div>
     </footer>

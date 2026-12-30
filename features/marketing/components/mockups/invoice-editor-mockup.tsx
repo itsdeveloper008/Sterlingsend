@@ -79,7 +79,7 @@ export function InvoiceEditorMockup({
               Billed To
             </p>
             <p className="mt-1.5 text-sm font-semibold text-slate-900">Onixs.ai</p>
-            <p className="text-xs text-slate-500">onixs@gmail.com</p>
+            <p className="text-xs text-slate-500">hello@business.example</p>
           </div>
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">

@@ -9,7 +9,7 @@ import { pageSocialMetadata } from "@/lib/seo/open-graph";
 
 const title = "About SterlingSend";
 const description =
-  "SterlingSend is a free UK invoice generator and PDF toolkit by Onixs.ai, for freelancers and small businesses. See what it does and how your files are handled.";
+  "SterlingSend is a free UK invoice generator and PDF toolkit by Onixs AI Limited, for freelancers and small businesses. What it does and how files are handled.";
 
 export const metadata: Metadata = {
   // Absolute: the layout template would append "| SterlingSend" again.
@@ -42,7 +42,16 @@ export default function AboutPage() {
             Who runs {siteConfig.name}
           </h2>
           <p>
-            {siteConfig.name} is built and run by Onixs.ai.
+            {siteConfig.name} is built and run by{" "}
+            <a href="https://onixs.ai/" className={linkClass}>
+              Onixs AI Limited
+            </a>
+            .
+          </p>
+          <p>
+            Registered in England and Wales, company number 14529955.
+            Registered office: 85 Great Portland Street, First Floor, London,
+            W1W 7LT.
           </p>
 
           <h2 className="pt-4 text-lg font-semibold text-foreground">
