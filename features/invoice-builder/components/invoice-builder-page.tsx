@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { SiteHeader } from "@/components/shell";
+import { SiteSearchBridge } from "@/components/shell/site-search-bridge";
 import { EditableInvoiceCard } from "@/features/invoice-builder/components/editable-invoice-card";
 import { InvoiceSheetScroller } from "@/features/invoice-builder/components/invoice-sheet-scroller";
 import {
@@ -520,6 +521,7 @@ export function InvoiceBuilderPage({
     <div className="builder-page ss-calm-zone">
       <UnsavedChangesGuard dirty={dirty && !savedId} />
       <SiteHeader />
+      <SiteSearchBridge />
 
       <div className="builder-intro no-print">
         <h1>Free UK VAT invoice generator</h1>

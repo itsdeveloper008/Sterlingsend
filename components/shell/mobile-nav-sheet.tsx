@@ -186,6 +186,14 @@ export function MobileNavSheet({
                   </a>
                 ) : null}
                 <ButtonLink
+                  href={routes.files}
+                  variant="outline"
+                  className="h-12 w-full"
+                  onClick={() => onOpenChange(false)}
+                >
+                  Saved files
+                </ButtonLink>
+                <ButtonLink
                   href={routes.account}
                   variant="outline"
                   className="h-12 w-full"

@@ -488,6 +488,21 @@
     padding: 0;
   }
 
+  /* Active: link and chevron read as one white pill */
+  .ss-nav-link--split.is-active {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .ss-nav-chevron.is-active {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  .ss-nav-chevron.is-active::after {
+    content: none;
+  }
+
   .ss-nav-icon-btn {
     width: 44px !important;
     height: 44px !important;

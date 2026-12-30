@@ -214,7 +214,7 @@ function PdfToolsMegaMenu({
       <button
         ref={triggerRef}
         type="button"
-        className="ss-nav-link ss-nav-chevron"
+        className={cn("ss-nav-link ss-nav-chevron", (open || active) && "is-active")}
         aria-label="Show PDF tools menu"
         aria-expanded={open}
         aria-haspopup="true"

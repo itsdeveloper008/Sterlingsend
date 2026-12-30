@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { routes } from "@/config/routes";
-import { Logo } from "@/components/design-system/logo";
 
 const navItems = [
   { href: routes.overview, label: "Home", icon: House },
@@ -25,14 +24,14 @@ const navItems = [
   { href: routes.account, label: "Account", icon: Settings },
 ];
 
-export function AppSidebar() {
+export function AppSidebar({ businessName }: { businessName: string }) {
   const pathname = usePathname();
 
   return (
-    <aside className="hidden w-60 shrink-0 border-r border-border-subtle bg-background md:flex md:flex-col">
-      <div className="flex h-16 items-center border-b border-border-subtle px-5">
-        <Logo href={routes.home} size={56} />
-      </div>
+    <aside className="sticky top-[92px] hidden w-56 shrink-0 self-start rounded-2xl border border-border-subtle bg-background md:flex md:flex-col">
+      <p className="truncate border-b border-border-subtle px-5 py-3.5 text-sm font-semibold text-foreground">
+        {businessName}
+      </p>
       <nav className="flex flex-1 flex-col gap-0.5 p-3" aria-label="Account">
         {navItems.map((item) => {
           const Icon = item.icon;
