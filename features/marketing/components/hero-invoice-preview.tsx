@@ -1,6 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Pencil } from "lucide-react";
 import { routes } from "@/config/routes";
+import { siteConfig } from "@/config/site";
 import "@/features/invoice-builder/styles/invoice-builder.css";
 import "@/features/marketing/styles/hero-sheet.css";
 
@@ -34,9 +36,14 @@ export function HeroInvoicePreview() {
                 <div className="builder-card-inner">
                   <header className="builder-header builder-header--compact">
                     <div className="builder-header-left min-w-0">
-                      <div className="builder-logo-box" aria-hidden>
-                        Logo
-                      </div>
+                      <Image
+                        src={siteConfig.logo}
+                        alt={siteConfig.logoAlt}
+                        width={112}
+                        height={112}
+                        className="builder-logo-preview"
+                        priority
+                      />
                       <h2 className="builder-title">INVOICE</h2>
                       <p className="builder-invoice-no">INV-001</p>
                       <p className="builder-reference" style={{ fontStyle: "italic", color: "#64748b" }}>

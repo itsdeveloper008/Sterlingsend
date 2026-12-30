@@ -28,7 +28,7 @@ export function AppSidebar({ businessName }: { businessName: string }) {
   const pathname = usePathname();
 
   return (
-    <aside className="sticky top-[92px] hidden w-56 shrink-0 self-start rounded-2xl border border-border-subtle bg-background md:flex md:flex-col">
+    <aside className="sticky top-[92px] hidden h-[calc(100vh-108px)] w-72 shrink-0 self-start overflow-y-auto rounded-2xl border border-border-subtle bg-background md:flex md:flex-col">
       <p className="truncate border-b border-border-subtle px-5 py-3.5 text-sm font-semibold text-foreground">
         {businessName}
       </p>
@@ -50,12 +50,6 @@ export function AppSidebar({ businessName }: { businessName: string }) {
           );
         })}
       </nav>
-      <div className="border-t border-border-subtle p-4">
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          Tools stay free for everyone. Log in to save invoice history and
-          branding.
-        </p>
-      </div>
     </aside>
   );
 }
