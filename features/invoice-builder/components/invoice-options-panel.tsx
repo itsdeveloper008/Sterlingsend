@@ -9,6 +9,7 @@ import {
   LayoutTemplate,
   Loader2,
   Printer,
+  Share2,
   Stamp as StampIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -46,6 +47,8 @@ type PanelProps = {
   onOpenTemplate: () => void;
   onPrint: () => void;
   onDownload: () => void;
+  /** Open the share menu (WhatsApp, email, OS share sheet). */
+  onShare?: () => void;
   busy?: boolean;
   downloadConfirm?: boolean;
   saveStatus: SaveStatus;
@@ -98,6 +101,7 @@ export function InvoiceOptionsPanel({
   onOpenTemplate,
   onPrint,
   onDownload,
+  onShare,
   busy = false,
   downloadConfirm = false,
   saveStatus,
@@ -433,6 +437,17 @@ export function InvoiceOptionsPanel({
           )}
           Download PDF
         </button>
+        {onShare ? (
+          <button
+            type="button"
+            className="inv-panel-btn-outline clay mt-2 w-full"
+            onClick={onShare}
+            disabled={busy}
+          >
+            <Share2 className="h-4 w-4" aria-hidden />
+            Share
+          </button>
+        ) : null}
         {downloadConfirm ? (
           <p className="inv-panel-confirm" role="status">
             <Check className="h-3.5 w-3.5" aria-hidden strokeWidth={2.5} />

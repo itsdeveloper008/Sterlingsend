@@ -3048,3 +3048,109 @@ body.builder-pdf-export .builder-service-picker {
     transform: none !important;
   }
 }
+
+/*
+ * Narrow sheet (phones): the side-by-side header squeezed the business block
+ * into a sliver beside the 132px logo, so fields overlapped it. Stack it.
+ * Container query, not media: the PDF clone is page-width and keeps the
+ * desktop header.
+ */
+@container builder-sheet (max-width: 520px) {
+  .builder-card:not([data-layout="receipt"]) .builder-header.builder-header--compact {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .builder-card:not([data-layout="receipt"]) .builder-header--compact .builder-header-left,
+  .builder-card:not([data-layout="receipt"]) .builder-header--compact .builder-company {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .builder-card:not([data-layout="receipt"]) .builder-header--compact .builder-company {
+    align-items: stretch;
+    text-align: left;
+  }
+
+  .builder-card:not([data-layout="receipt"]) .builder-company .builder-field {
+    text-align: left;
+  }
+
+  .builder-card:not([data-layout="receipt"]) .builder-company .builder-vat-row {
+    justify-content: flex-start;
+  }
+
+  /* "TOTAL DUE" was clipped to "TO…" beside the currency picker */
+  .builder-total-due-label {
+    white-space: normal;
+    overflow: visible;
+  }
+}
+
+/* Mobile bar: Options / Share sit on the dark bar, so they need light text */
+@media (max-width: 899px) {
+  .builder-mobile-bar {
+    gap: 0.5rem;
+  }
+
+  .builder-mobile-bar .inv-panel-btn-outline {
+    flex: 0 0 auto;
+    gap: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: transparent;
+    color: #ffffff;
+  }
+
+  .builder-mobile-bar .inv-panel-btn-primary {
+    min-width: 0;
+    white-space: nowrap;
+  }
+}
+
+/* Small phones: icon-only side buttons, "Download" without "PDF" */
+@media (max-width: 379px) {
+  .builder-mobile-bar .inv-panel-btn-outline {
+    min-width: 48px;
+    padding: 0 12px;
+  }
+
+  .builder-mobile-bar-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .builder-mobile-bar-pdf {
+    display: none;
+  }
+}
+
+.share-invoice-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.share-invoice-option {
+  height: auto;
+  min-height: 52px;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 10px 14px;
+  text-align: left;
+}
+
+.share-invoice-option-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.share-invoice-option-text small {
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.75;
+}

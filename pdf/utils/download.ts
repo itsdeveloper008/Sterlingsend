@@ -266,6 +266,11 @@ function prepareElementForCanvas(source: HTMLElement): {
   clone.style.backgroundColor = "#ffffff";
   clone.style.color = "#0f172a";
   clone.style.boxShadow = "none";
+  // Phone-width media rules (stacked item rows, hidden table header) would
+  // otherwise apply to the page-width clone; readonly opts out of them.
+  if (clone.classList.contains("builder-card")) {
+    clone.classList.add("builder-card--readonly");
+  }
 
   const sourceStyle = window.getComputedStyle(source);
   for (const key of [

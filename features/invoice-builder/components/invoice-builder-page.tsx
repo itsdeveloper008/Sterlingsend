@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Download, Loader2, MoreHorizontal } from "lucide-react";
+import { Download, Loader2, MoreHorizontal, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { SiteHeader } from "@/components/shell";
 import { EditableInvoiceCard } from "@/features/invoice-builder/components/editable-invoice-card";
@@ -56,7 +56,12 @@ import {
 } from "@/features/invoice-builder/lib/validation";
 import type { InvoiceStamp } from "@/features/invoice-builder/lib/stamps";
 import type { BuilderInvoice } from "@/features/invoice-builder/types";
-import { downloadBuilderInvoicePdf } from "@/pdf/utils/download-builder-with-template";
+import {
+  buildBuilderInvoicePdfFile,
+  downloadBuilderInvoicePdf,
+} from "@/pdf/utils/download-builder-with-template";
+import { buildInvoiceShareMessage } from "@/features/invoice-builder/lib/share";
+import { ShareInvoiceDialog } from "@/features/invoice-builder/components/share-invoice-dialog";
 import "@/features/invoice-builder/styles/invoice-builder.css";
 
 const TemplatePickerDialog = dynamic(
@@ -100,6 +105,8 @@ export function InvoiceBuilderPage({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [downloadConfirm, setDownloadConfirm] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareFile, setShareFile] = useState<File | null>(null);
   const [isRail, setIsRail] = useState(false);
   const [savedId, setSavedId] = useState<string | null>(
     initialInvoice?.id ?? editId,
@@ -344,6 +351,25 @@ export function InvoiceBuilderPage({
     }
   }
 
+  async function handleShare() {
+    setOptionsOpen(false);
+    setShareFile(null);
+    setShareOpen(true);
+    try {
+      setBusy(true);
+      if (isLoggedIn) {
+        await persist("download");
+      }
+      setShareFile(await buildBuilderInvoicePdfFile(invoiceRef.current));
+    } catch (error) {
+      console.error("[builder-pdf]", error);
+      toast.error("Failed to generate PDF");
+      setShareOpen(false);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handlePrint() {
     if (isLoggedIn) {
       await persist("print");
@@ -464,6 +490,7 @@ export function InvoiceBuilderPage({
     onOpenTemplate: () => setPickerOpen(true),
     onPrint: () => void handlePrint(),
     onDownload: () => void handleDownloadPdf(),
+    onShare: () => void handleShare(),
     busy,
     downloadConfirm,
     saveStatus,
@@ -569,7 +596,17 @@ export function InvoiceBuilderPage({
           onClick={() => setOptionsOpen(true)}
         >
           <MoreHorizontal className="h-5 w-5" aria-hidden />
-          Options
+          <span className="builder-mobile-bar-label">Options</span>
+        </button>
+        <button
+          type="button"
+          className="inv-panel-btn-outline"
+          aria-label="Share"
+          onClick={() => void handleShare()}
+          disabled={busy}
+        >
+          <Share2 className="h-5 w-5" aria-hidden />
+          <span className="builder-mobile-bar-label">Share</span>
         </button>
         <button
           type="button"
@@ -582,9 +619,19 @@ export function InvoiceBuilderPage({
           ) : (
             <Download className="h-4 w-4" aria-hidden />
           )}
-          Download PDF
+          <span>
+            Download<span className="builder-mobile-bar-pdf"> PDF</span>
+          </span>
         </button>
       </div>
+
+      <ShareInvoiceDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        file={shareFile}
+        message={buildInvoiceShareMessage(invoice)}
+        customerEmail={invoice.customer.email}
+      />
 
       {optionsOpen ? (
         <div
