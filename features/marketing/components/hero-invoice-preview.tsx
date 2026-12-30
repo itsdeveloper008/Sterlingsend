@@ -36,11 +36,12 @@ export function HeroInvoicePreview() {
                 <div className="builder-card-inner">
                   <header className="builder-header builder-header--compact">
                     <div className="builder-header-left min-w-0">
+                      {/* Mark cropped to its edges, so it lines up with "INVOICE" */}
                       <Image
-                        src={siteConfig.logo}
+                        src="/brand/sterlingsend-mark.png"
                         alt={siteConfig.logoAlt}
-                        width={112}
-                        height={112}
+                        width={86}
+                        height={105}
                         className="builder-logo-preview"
                         priority
                       />
