@@ -9,7 +9,7 @@ import { pageSocialMetadata } from "@/lib/seo/open-graph";
 
 const title = "About SterlingSend";
 const description =
-  "SterlingSend is a free UK invoice generator and PDF toolkit for freelancers and small businesses. What it does, how your files are handled and how to reach us.";
+  "SterlingSend is a free UK invoice generator and PDF toolkit by Onixs.ai, for freelancers and small businesses. See what it does and how your files are handled.";
 
 export const metadata: Metadata = {
   // Absolute: the layout template would append "| SterlingSend" again.
@@ -36,6 +36,13 @@ export default function AboutPage() {
             make the paperwork around getting paid quick: write a correct
             invoice, send it, and handle the PDFs that come with running a
             business.
+          </p>
+
+          <h2 className="pt-4 text-lg font-semibold text-foreground">
+            Who runs {siteConfig.name}
+          </h2>
+          <p>
+            {siteConfig.name} is built and run by Onixs.ai.
           </p>
 
           <h2 className="pt-4 text-lg font-semibold text-foreground">
