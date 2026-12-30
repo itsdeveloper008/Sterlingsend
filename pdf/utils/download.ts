@@ -134,6 +134,19 @@ function prepareElementForCanvas(source: HTMLElement): {
       dstEl.classList.contains("builder-logo-box")
     ) {
       dstEl.style.display = "none";
+      // Skip the input → text swap below, which would make a hidden
+      // control (e.g. "Choose a saved client…") visible again as text.
+      continue;
+    }
+
+    // Builder sheet: the £ / € sign on the amount already shows the
+    // currency, so drop the code instead of printing "GBP" beside it.
+    if (
+      dstEl.classList.contains("builder-currency-compact") &&
+      dstEl.closest(".builder-total-final")
+    ) {
+      dstEl.remove();
+      continue;
     }
 
     // Compact currency control → plain currency code in row 1.

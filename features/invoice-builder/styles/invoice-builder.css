@@ -3301,3 +3301,59 @@ body.builder-pdf-export .builder-service-picker-wrap {
     padding-bottom: 120px;
   }
 }
+
+/*
+ * Finished invoice (print, PDF capture, read-only previews):
+ * - "TOTAL DUE" and the amount share one line; no currency code beside it,
+ *   the £ / € sign on the amount is enough.
+ * - Issue date / due date / terms sit against the right edge of the box.
+ * - Editing helpers such as "Choose a saved client" never show.
+ * The editor keeps its own layout so the currency picker stays usable.
+ */
+.builder-card--readonly .builder-total-final {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.builder-card--readonly .builder-total-final-row1,
+.builder-card--readonly .builder-total-final-row2 {
+  width: auto;
+  flex: 0 1 auto;
+}
+
+.builder-card--readonly .builder-total-final .builder-currency-compact {
+  display: none !important;
+}
+
+.builder-card--readonly .builder-billed-dates {
+  justify-self: end;
+}
+
+.builder-card--readonly .builder-client-picker {
+  display: none !important;
+}
+
+@media print {
+  .builder-card .builder-total-final {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .builder-card .builder-total-final-row1,
+  .builder-card .builder-total-final-row2 {
+    width: auto;
+    flex: 0 1 auto;
+  }
+
+  .builder-card .builder-total-final .builder-currency-compact {
+    display: none !important;
+  }
+
+  .builder-card .builder-billed-dates {
+    justify-self: end;
+  }
+}
