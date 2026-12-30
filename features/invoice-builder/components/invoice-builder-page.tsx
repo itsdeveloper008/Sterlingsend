@@ -2,7 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Download, Loader2, MoreHorizontal, Share2 } from "lucide-react";
+import {
+  ChevronDown,
+  Download,
+  Loader2,
+  MoreHorizontal,
+  Plus,
+  Share2,
+} from "lucide-react";
 import { toast } from "sonner";
 import { SiteHeader } from "@/components/shell";
 import { EditableInvoiceCard } from "@/features/invoice-builder/components/editable-invoice-card";
@@ -452,6 +459,9 @@ export function InvoiceBuilderPage({
 
   const servicePicker =
     savedServices.length > 0 ? (
+      <span className="builder-service-picker-wrap">
+      <Plus className="builder-service-picker-icon" aria-hidden />
+      <ChevronDown className="builder-service-picker-chevron" aria-hidden />
       <select
         className="builder-service-picker clay"
         value=""
@@ -473,13 +483,14 @@ export function InvoiceBuilderPage({
         }}
         aria-label="Add a saved service"
       >
-        <option value="">+ Saved service…</option>
+        <option value="">Saved service</option>
         {savedServices.map((service) => (
           <option key={service.id} value={service.id}>
             {service.name} · {formatInvoiceCurrency(service.unitPrice, invoice.currency)}
           </option>
         ))}
       </select>
+      </span>
     ) : null;
 
   const panelProps = {

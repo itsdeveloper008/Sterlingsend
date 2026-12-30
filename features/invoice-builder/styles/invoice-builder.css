@@ -32,7 +32,8 @@
   min-height: 100vh;
   background: var(--inv-page);
   color: var(--inv-body);
-  overflow-x: hidden;
+  /* clip, not hidden: hidden makes a scroll container and breaks the sticky panel */
+  overflow-x: clip;
   font-family:
     var(--font-plus-jakarta, var(--font-invoice-sheet)),
     ui-sans-serif,
@@ -2430,6 +2431,8 @@ body.builder-pdf-export .builder-stamp-done {
 
   .builder-workspace-panel {
     grid-column: 2;
+    /* Full-height cell so the sticky panel has room to stay in view */
+    align-self: stretch;
   }
 }
 
@@ -2497,15 +2500,17 @@ body.builder-pdf-export .builder-stamp-done {
   display: none !important;
 }
 
+/*
+ * Full height, no inner scroll: a capped, scrolling panel hid Share and
+ * Download below the fold. It only sticks on screens tall enough to show
+ * all of it; on shorter ones it scrolls with the page.
+ */
 .inv-panel {
-  position: sticky;
-  top: 96px;
+  position: relative;
   z-index: 30;
   width: 280px;
   max-width: 280px;
-  max-height: min(620px, calc(100vh - 120px));
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow-x: clip;
   border-radius: 20px;
   border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.75));
   background: var(--glass-fallback, rgba(255, 255, 255, 0.96));
@@ -2514,6 +2519,13 @@ body.builder-pdf-export .builder-stamp-done {
   box-shadow:
     var(--glass-inner, inset 0 1px 0 rgba(255, 255, 255, 0.9)),
     var(--glass-shadow, 0 12px 40px rgba(15, 23, 42, 0.08));
+}
+
+@media (min-height: 880px) {
+  .inv-panel {
+    position: sticky;
+    top: 96px;
+  }
 }
 
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
@@ -2942,20 +2954,66 @@ body.builder-pdf-export .builder-stack-layer {
   }
 }
 
+/* Saved-service picker: a native select dressed to match .builder-add-item */
+.builder-service-picker-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
 .builder-service-picker {
+  /* A select is as wide as its longest option; size it to the label instead */
+  width: 10.5rem;
+  field-sizing: content;
+  min-width: 10.5rem;
   height: 40px;
   max-width: 16rem;
-  padding: 0 10px;
-  border: 1.5px dashed #94a3b8;
+  padding: 0 34px 0 34px;
+  border: 1.5px solid #94a3b8;
   border-radius: 10px;
   background: #ffffff;
   color: #0f172a;
   font-size: 0.875rem;
   font-weight: 600;
+  line-height: 1.5;
+  text-overflow: ellipsis;
   cursor: pointer;
+  box-shadow: none;
+  appearance: none;
+  -webkit-appearance: none;
 }
 
-body.builder-pdf-export .builder-service-picker {
+.builder-service-picker:hover {
+  background: #f8fafc;
+}
+
+.builder-service-picker:focus-visible {
+  outline: 2px solid #16c2c6;
+  outline-offset: 2px;
+}
+
+.builder-service-picker-icon,
+.builder-service-picker-chevron {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  color: #0f172a;
+  pointer-events: none;
+  transform: translateY(-50%);
+  z-index: 1;
+}
+
+.builder-service-picker-icon {
+  left: 14px;
+}
+
+.builder-service-picker-chevron {
+  right: 12px;
+  opacity: 0.7;
+}
+
+body.builder-pdf-export .builder-service-picker-wrap {
   display: none !important;
 }
 
