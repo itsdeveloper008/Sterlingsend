@@ -93,7 +93,8 @@ const OCR_LANGS = [
   { code: "deu", label: "German" },
   { code: "ita", label: "Italian" },
   { code: "por", label: "Portuguese" },
-  { code: "ara", label: "Arabic" },
+  // No Arabic or other non-Latin scripts: the hidden text layer uses a
+  // WinAnsi font (see winAnsiSafe in soon-tools.ts), which turns them into "?".
 ];
 
 type OutputFile = ProcessResult["files"][number];

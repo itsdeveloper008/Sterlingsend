@@ -1,4 +1,5 @@
 import type { ToolFaq } from "./catalog-content";
+import { MORE_TOOL_DETAILS } from "./catalog-details-more";
 
 /**
  * Hand-written search titles (the "| SterlingSend" suffix is added by the
@@ -52,6 +53,7 @@ export type ToolDetails = {
 
 /** Long-form copy for the most used tools. Keep claims in step with the engine. */
 export const TOOL_DETAILS: Record<string, ToolDetails> = {
+  ...MORE_TOOL_DETAILS,
   "merge-pdf": {
     seoDescription:
       "Combine 2 to 40 PDFs into one file, in any order. Files stay on your device. Free, with no sign-up.",
@@ -201,7 +203,7 @@ export const TOOL_DETAILS: Record<string, ToolDetails> = {
       "Choose the page, then sign and download the signed copy.",
     ],
     about: [
-      "Sign PDF places your signature in the bottom-right corner of the page you choose. If you do not pick a page, it goes on the last page, where signature lines usually are. Your printed name, if you add one, appears just below it.",
+      "Sign PDF places your signature in the bottom-right corner of the page you choose. It starts on page 1, so enter the page number if the signature line is on another page. Your printed name, if you add one, appears just below it.",
       "This adds a picture of your signature, which is how most everyday documents are signed online. It is not a certified digital signature, so it does not lock the file or prove who signed it.",
       "Signing runs in your browser, so the document and your signature are never uploaded.",
     ],

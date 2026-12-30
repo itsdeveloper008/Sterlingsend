@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 export function LateInterestCalculator() {
   const [principal, setPrincipal] = useState("1000");
   const [daysLate, setDaysLate] = useState("30");
-  const [baseRate, setBaseRate] = useState("5.00");
+  const [baseRate, setBaseRate] = useState("4.00");
   const [copied, setCopied] = useState(false);
 
   const result = useMemo(() => {

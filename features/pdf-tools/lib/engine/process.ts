@@ -329,34 +329,42 @@ async function compressPdf(
   }
 }
 
+/**
+ * Black box over one band of every page, then each page is flattened to an
+ * image (as grayscalePdf does), so the covered words are gone from the file,
+ * not just hidden behind the box.
+ */
 async function redactPdf(file: File, options: ToolOptions): Promise<ProcessResult> {
   const band = options.redactBand ?? "middle";
-  const doc = await loadPdf(file);
-  for (const page of doc.getPages()) {
-    const { width, height } = page.getSize();
+  const scale = 2;
+  const out = await PDFDocument.create();
+  await renderPagesToCanvases(file, scale, async (canvas) => {
+    const ctx = canvas.getContext("2d")!;
+    // Canvas y runs top-down, as the user sees the page.
+    const { width, height } = canvas;
     const h = height * 0.18;
     const y =
       band === "top"
-        ? height - h - height * 0.08
+        ? height * 0.08
         : band === "bottom"
-          ? height * 0.08
+          ? height - h - height * 0.08
           : (height - h) / 2;
-    page.drawRectangle({
-      x: width * 0.08,
-      y,
-      width: width * 0.84,
-      height: h,
-      color: rgb(0, 0, 0),
-    });
-  }
+    ctx.fillStyle = "#000";
+    ctx.fillRect(width * 0.08, y, width * 0.84, h);
+    const jpg = await out.embedJpg(await canvasBytes(canvas, "image/jpeg", 0.92));
+    const pageW = width / scale;
+    const pageH = height / scale;
+    out.addPage([pageW, pageH]).drawImage(jpg, { x: 0, y: 0, width: pageW, height: pageH });
+  });
   return {
     files: [
       {
         name: `${stemName(file)}-redacted.pdf`,
-        bytes: await savePdf(doc),
+        bytes: await savePdf(out),
         mime: "application/pdf",
       },
     ],
+    note: "Pages are now images, so the covered text is removed and no text can be selected in the new file.",
   };
 }
 

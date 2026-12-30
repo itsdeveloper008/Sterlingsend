@@ -24,8 +24,8 @@ async function loadPptxGenJs() {
         data: string;
         x: number;
         y: number;
-        w: string;
-        h: string;
+        w: number;
+        h: number;
       }) => void;
       addNotes: (notes: string) => void;
     };
@@ -243,6 +243,10 @@ export async function pdfToWord(file: File): Promise<ProcessResult> {
   };
 }
 
+/** pptxgenjs default layout (LAYOUT_16x9), in inches. */
+const SLIDE_W = 10;
+const SLIDE_H = 5.625;
+
 export async function pdfToPowerpoint(file: File): Promise<ProcessResult> {
   const bytes = await readBytes(file);
   const pdf = await openPdfDocument(bytes);
@@ -255,12 +259,17 @@ export async function pdfToPowerpoint(file: File): Promise<ProcessResult> {
     const { canvas } = await renderPageToCanvas(pdf, i, 1.6);
     const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
     const slide = pptx.addSlide();
+    // Fit the page inside the slide at its own proportions and centre it,
+    // so portrait pages are not stretched to widescreen.
+    const fit = Math.min(SLIDE_W / canvas.width, SLIDE_H / canvas.height);
+    const w = canvas.width * fit;
+    const h = canvas.height * fit;
     slide.addImage({
       data: dataUrl,
-      x: 0,
-      y: 0,
-      w: "100%",
-      h: "100%",
+      x: (SLIDE_W - w) / 2,
+      y: (SLIDE_H - h) / 2,
+      w,
+      h,
     });
     const text = await extractPageText(pdf, i);
     if (text) {

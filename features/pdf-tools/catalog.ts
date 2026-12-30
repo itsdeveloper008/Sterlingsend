@@ -122,7 +122,7 @@ const PDF_TOOL_SEEDS: PdfToolSeed[] = [
   {
     slug: "pdf-to-word",
     title: "PDF to Word",
-    description: "Convert PDFs into editable DOC/DOCX documents.",
+    description: "Copy the text of a PDF into an editable Word (DOCX) document.",
     category: "convert",
     status: "ready",
     accept: "pdf",
@@ -133,7 +133,7 @@ const PDF_TOOL_SEEDS: PdfToolSeed[] = [
   {
     slug: "pdf-to-powerpoint",
     title: "PDF to PowerPoint",
-    description: "Turn PDFs into editable PPT/PPTX slideshows.",
+    description: "Turn each PDF page into a PowerPoint (PPTX) slide.",
     category: "convert",
     status: "ready",
     accept: "pdf",
@@ -188,7 +188,7 @@ const PDF_TOOL_SEEDS: PdfToolSeed[] = [
   {
     slug: "word-to-pdf",
     title: "Word to PDF",
-    description: "Convert DOC/DOCX files into PDF documents.",
+    description: "Convert Word (DOCX) files into PDF documents.",
     category: "convert",
     status: "ready",
     accept: "word",
@@ -277,7 +277,7 @@ const PDF_TOOL_SEEDS: PdfToolSeed[] = [
   {
     slug: "organize-pdf",
     title: "Organize PDF",
-    description: "Reorder pages visually before downloading.",
+    description: "Move pages up or down to change their order.",
     category: "organize",
     status: "ready",
     accept: "pdf",
@@ -344,7 +344,7 @@ const PDF_TOOL_SEEDS: PdfToolSeed[] = [
   {
     slug: "page-numbers",
     title: "Page numbers",
-    description: "Insert customizable page numbers.",
+    description: "Add page numbers to the bottom of every page.",
     category: "edit",
     status: "ready",
     accept: "pdf",
@@ -411,7 +411,7 @@ const PDF_TOOL_SEEDS: PdfToolSeed[] = [
   {
     slug: "redact-pdf",
     title: "Redact PDF",
-    description: "Permanently black out sensitive regions on every page.",
+    description: "Black out the top, middle or bottom of every page and remove the text underneath.",
     category: "security",
     status: "ready",
     accept: "pdf",
