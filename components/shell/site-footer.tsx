@@ -171,7 +171,10 @@ export function SiteFooter() {
           </p>
           <p>
             {siteConfig.name} is a product of{" "}
-            <Link href={routes.about} className="underline underline-offset-2 hover-fine:hover:text-white">
+            <Link
+              href={routes.about}
+              className="font-semibold text-white underline underline-offset-2 hover-fine:hover:text-teal-100"
+            >
               Onixs AI Limited
             </Link>
           </p>

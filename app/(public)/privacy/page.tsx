@@ -24,15 +24,18 @@ export default function PrivacyPage() {
           Privacy Policy
         </h1>
         <p className="mt-3 text-sm text-[var(--secondary-text)]">
-          Last updated: 31 October 2026
+          Last updated: 31 December 2026
         </p>
         <div className="mt-10 space-y-6 text-[var(--body-text)]">
           <p>
-            This policy explains what personal data {siteConfig.name}{" "}
-            (&ldquo;we&rdquo;, &ldquo;us&rdquo;) collects when you use our
-            website and tools, why we use it, who we share it with and the
-            rights you have under the UK General Data Protection Regulation (UK
-            GDPR) and the Data Protection Act 2018. We are the controller of the
+            This policy explains what personal data {siteConfig.name} collects
+            when you use our website and tools, why we use it, who we share it
+            with and the rights you have under the UK General Data Protection
+            Regulation (UK GDPR) and the Data Protection Act 2018.{" "}
+            {siteConfig.name} is provided by Onixs AI Limited (&ldquo;we&rdquo;,
+            &ldquo;us&rdquo;), registered in England and Wales with company
+            number 14529955, registered office 85 Great Portland Street, First
+            Floor, London, W1W 7LT. Onixs AI Limited is the controller of the
             personal data described here.
           </p>
           <p>

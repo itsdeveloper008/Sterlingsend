@@ -24,13 +24,16 @@ export default function TermsPage() {
           Terms of Service
         </h1>
         <p className="mt-3 text-sm text-[var(--secondary-text)]">
-          Last updated: 31 October 2026
+          Last updated: 31 December 2026
         </p>
         <div className="mt-10 space-y-6 text-[var(--body-text)]">
           <p>
-            These terms apply to your use of {siteConfig.name}{" "}
-            (&ldquo;we&rdquo;, &ldquo;us&rdquo;), including the invoice builder,
-            PDF tools, calculators, guides and optional accounts. By using the
+            These terms apply to your use of {siteConfig.name}, a service
+            provided by Onixs AI Limited (&ldquo;we&rdquo;, &ldquo;us&rdquo;),
+            a company registered in England and Wales with company number
+            14529955, whose registered office is at 85 Great Portland Street,
+            First Floor, London, W1W 7LT. They cover the invoice builder, PDF
+            tools, calculators, guides and optional accounts. By using the
             service you agree to them. If you do not agree, please do not use
             the service.
           </p>
@@ -145,7 +148,7 @@ export default function TermsPage() {
           </h2>
           <p>
             The {siteConfig.name} name, logo, design, templates and code belong
-            to us or our licensors. You may use invoices made with our templates
+            to Onixs AI Limited or its licensors. You may use invoices made with our templates
             freely for your business, but you may not copy the service itself.
           </p>
 
