@@ -20,7 +20,7 @@ export function DashboardLayout({
       <SkipLink />
       <SiteHeader />
       <SiteSearchBridge />
-      <div className="mx-auto flex w-full max-w-[1200px] flex-1 gap-6 px-3 pt-6 md:px-3">
+      <div className="flex w-full flex-1 gap-6 px-3 pt-6 md:pl-4 md:pr-6 lg:gap-8">
         <AppSidebar businessName={businessName} />
         <main
           id="main"
