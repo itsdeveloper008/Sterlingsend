@@ -207,3 +207,68 @@
 .home-hero-invoice [data-ss-tilt] {
   transform: none !important;
 }
+
+/*
+ * Narrow screens: keep the desktop sheet (780px) and zoom it down to fit, so
+ * the preview reads as a real invoice instead of a reflowed single column.
+ * tan(atan2(a, b)) turns the length ratio 100cqw / 780px into a plain number.
+ * Browsers that can't resolve it keep the reflowed layout.
+ */
+.home-hero-invoice-sheet {
+  container: hero-sheet / inline-size;
+}
+
+@supports (zoom: tan(atan2(100cqw, 780px))) {
+  @container hero-sheet (max-width: 779px) {
+    .home-hero-invoice .builder-stack-sheet {
+      overflow: visible;
+    }
+
+    .home-hero-invoice .builder-stack-sheet .builder-card {
+      width: 780px;
+      max-width: none;
+      zoom: tan(atan2(100cqw, 780px));
+    }
+
+    /* Restore the ≥640px viewport layout the sheet is designed at */
+    .home-hero-invoice .builder-stack-sheet .builder-card-inner {
+      padding: 28px 40px 26px;
+    }
+
+    .home-hero-invoice .builder-billed {
+      grid-template-columns: 1.35fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .home-hero-invoice .builder-payment-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /* Undo the ≤640px stacked-row table: keep the header and full-width rows */
+    .home-hero-invoice .builder-table {
+      table-layout: fixed;
+    }
+
+    .home-hero-invoice .builder-table thead {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip: auto;
+    }
+
+    .home-hero-invoice .builder-table tbody {
+      display: table-row-group;
+    }
+
+    .home-hero-invoice .builder-totals {
+      max-width: min(100%, 360px);
+    }
+
+    .home-hero-invoice .builder-total-final {
+      min-width: min(300px, 100%);
+    }
+  }
+}

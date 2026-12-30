@@ -43,6 +43,14 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // One canonical host: www answers 308 to the apex so ranking signals
+      // aren't split between the two.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.sterlingsend.com" }],
+        destination: "https://sterlingsend.com/:path*",
+        permanent: true,
+      },
       // Legacy paths. Temporary (307) so browsers don't cache them forever.
       { source: "/dashboard", destination: "/overview", permanent: false },
       { source: "/dashboard/:path*", destination: "/overview", permanent: false },
