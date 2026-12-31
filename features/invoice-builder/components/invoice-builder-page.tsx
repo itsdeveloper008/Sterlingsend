@@ -81,6 +81,8 @@ import {
 import { buildInvoiceShareMessage } from "@/features/invoice-builder/lib/share";
 import { ShareInvoiceDialog } from "@/features/invoice-builder/components/share-invoice-dialog";
 import "@/features/invoice-builder/styles/invoice-builder.css";
+import { readAuthHint } from "@/lib/auth-hint";
+import { SkipLink } from "@/components/shell/skip-link";
 
 const TemplatePickerDialog = dynamic(
   () =>
@@ -146,6 +148,7 @@ export function InvoiceBuilderPage({
   const [stampAnimate, setStampAnimate] = useState(false);
   const [clients, setClients] = useState<ClientSummary[]>([]);
   const [savedServices, setSavedServices] = useState<SavedServiceItem[]>([]);
+  const [pickersLoading, setPickersLoading] = useState(false);
   const saveTimer = useRef<number | null>(null);
   const invoiceRef = useRef(invoice);
   invoiceRef.current = invoice;
@@ -314,16 +317,28 @@ export function InvoiceBuilderPage({
   }, [authLoading, user, editId, savedId, initialInvoice, dispatch]);
 
   // Saved clients + services for the pickers. `?client=` (from Customers)
-  // fills Billed to on a fresh sheet.
+  // fills Billed to on a fresh sheet. The server reads the session cookie
+  // itself, so with the signed-in hint this starts without waiting for the
+  // browser login check (that wait made the pickers appear seconds late).
+  const fetchPickers = user
+    ? true
+    : authLoading
+      ? typeof document !== "undefined" && readAuthHint()
+      : false;
   useEffect(() => {
-    if (authLoading || !user) return;
+    if (!fetchPickers) {
+      setPickersLoading(false);
+      return;
+    }
     let cancelled = false;
+    setPickersLoading(true);
     void (async () => {
       const [clientResult, serviceResult] = await Promise.all([
         listClientsAction(),
         listSavedServicesAction(),
       ]);
       if (cancelled) return;
+      setPickersLoading(false);
       if (serviceResult.success) setSavedServices(serviceResult.data);
       if (!clientResult.success) return;
       setClients(clientResult.data);
@@ -345,7 +360,7 @@ export function InvoiceBuilderPage({
     return () => {
       cancelled = true;
     };
-  }, [authLoading, user, dispatch]);
+  }, [fetchPickers, dispatch]);
 
   useEffect(() => {
     if (!isLoggedIn || !savedId || !dirty) return;
@@ -516,6 +531,14 @@ export function InvoiceBuilderPage({
           </option>
         ))}
       </select>
+    ) : pickersLoading ? (
+      <select
+        className="builder-client-picker no-print"
+        disabled
+        aria-label="Loading saved clients"
+      >
+        <option>Loading saved clients…</option>
+      </select>
     ) : null;
 
   const servicePicker =
@@ -555,6 +578,18 @@ export function InvoiceBuilderPage({
           ))}
         </select>
       </span>
+    ) : pickersLoading ? (
+      <span className="builder-service-picker-wrap">
+        <Plus className="builder-service-picker-icon" aria-hidden />
+        <ChevronDown className="builder-service-picker-chevron" aria-hidden />
+        <select
+          className="builder-service-picker clay"
+          disabled
+          aria-label="Loading saved services"
+        >
+          <option>Loading…</option>
+        </select>
+      </span>
     ) : null;
 
   const panelProps = {
@@ -582,6 +617,7 @@ export function InvoiceBuilderPage({
 
   return (
     <div className="builder-page ss-calm-zone">
+      <SkipLink />
       <UnsavedChangesGuard dirty={dirty && !savedId} />
       <SiteHeader />
       <SiteSearchBridge />
