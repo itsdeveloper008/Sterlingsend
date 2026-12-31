@@ -341,6 +341,9 @@ export function SiteHeader({
             {!loading && user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger
+                  openOnHover
+                  delay={60}
+                  closeDelay={200}
                   className="ss-nav-avatar clay-teal"
                   aria-label="Account menu"
                 >

@@ -2,21 +2,25 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { History, House, ListChecks, Settings, Users } from "lucide-react";
+import { FolderOpen, House, ListChecks, Settings, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { routes } from "@/config/routes";
 
-// Saved files and PDF tools stay reachable from the user menu on mobile.
+// History and PDF tools stay reachable from the header menu on mobile.
 const items = [
   { href: routes.overview, label: "Home", icon: House },
-  { href: routes.invoices, label: "History", icon: History },
   { href: routes.clients, label: "Customers", icon: Users },
   { href: routes.savedServices, label: "Services", icon: ListChecks },
+  { href: routes.files, label: "Files", icon: FolderOpen },
   { href: routes.account, label: "Account", icon: Settings },
 ];
 
 export function MobileNav() {
   const pathname = usePathname();
+
+  if (pathname === routes.invoices || pathname.startsWith(`${routes.invoices}/`)) {
+    return null;
+  }
 
   return (
     <nav

@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import {
   FileStack,
   FolderOpen,
-  History,
   House,
   ListChecks,
   Settings,
@@ -16,7 +15,6 @@ import { routes } from "@/config/routes";
 
 const navItems = [
   { href: routes.overview, label: "Home", icon: House },
-  { href: routes.invoices, label: "History", icon: History },
   { href: routes.clients, label: "Customers", icon: Users },
   { href: routes.savedServices, label: "Saved services", icon: ListChecks },
   { href: routes.files, label: "Saved files", icon: FolderOpen },
@@ -26,6 +24,11 @@ const navItems = [
 
 export function AppSidebar({ businessName }: { businessName: string }) {
   const pathname = usePathname();
+
+  // History has its own tab in the header, so it shows only the list.
+  if (pathname === routes.invoices || pathname.startsWith(`${routes.invoices}/`)) {
+    return null;
+  }
 
   return (
     <aside className="sticky top-[92px] hidden h-[calc(100vh-108px)] w-72 shrink-0 self-start overflow-y-auto rounded-2xl border border-border-subtle bg-background md:flex md:flex-col">
