@@ -90,10 +90,12 @@ export function InvoiceStampOverlay({
     if (!drag.current || !repositioning) return;
     const sheet = rootRef.current?.offsetParent as HTMLElement | null;
     if (!sheet) return;
+    // On-screen size, so the drag keeps pace when the sheet is scaled down.
+    const rect = sheet.getBoundingClientRect();
     const dx = event.clientX - drag.current.ox;
     const dy = event.clientY - drag.current.oy;
-    const nx = drag.current.sx + (dx / sheet.offsetWidth) * 100;
-    const ny = drag.current.sy + (dy / sheet.offsetHeight) * 100;
+    const nx = drag.current.sx + (dx / rect.width) * 100;
+    const ny = drag.current.sy + (dy / rect.height) * 100;
     onChange({ ...stamp, ...clampToSheet(nx, ny) });
   }
 

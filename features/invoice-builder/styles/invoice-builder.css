@@ -259,10 +259,6 @@
     max-width: 100%;
   }
 
-  .builder-stack-sheet .builder-card-inner {
-    padding: 28px 20px 32px;
-  }
-
   .builder-mobile-bar {
     position: fixed;
     inset-inline: 0;
@@ -341,6 +337,17 @@
 .invoice-sheet-scroller-inner {
   min-width: 0;
   width: 100%;
+}
+
+/* Narrow screens: keep the full A4-style layout and scale the whole sheet
+   down to fit, instead of reflowing it into a stacked form. */
+@media screen {
+  .invoice-sheet-scroller[data-scaled] .invoice-sheet-scroller-inner,
+  .builder-stack-sheet .invoice-sheet-scroller[data-scaled] .invoice-sheet-scroller-inner {
+    width: var(--sheet-width);
+    min-width: var(--sheet-width);
+    zoom: var(--sheet-zoom);
+  }
 }
 
 .builder-card {
@@ -1000,7 +1007,7 @@
   padding: 28px 20px 28px;
 }
 
-@media (min-width: 640px) {
+@container builder-sheet (min-width: 640px) {
   .builder-card-inner {
     padding: 28px 40px 26px;
   }
@@ -1084,7 +1091,7 @@
   gap: 8px 16px;
 }
 
-@media (min-width: 640px) {
+@container builder-sheet (min-width: 640px) {
   .builder-payment-grid {
     grid-template-columns: 1fr 1fr;
   }
@@ -1286,7 +1293,7 @@ button:has(.builder-logo-preview):focus-visible {
   border-left: 0;
 }
 
-@media (min-width: 640px) {
+@container builder-sheet (min-width: 640px) {
   .builder-billed {
     grid-template-columns: 1.35fr 1fr;
     gap: 28px;
@@ -1302,7 +1309,13 @@ button:has(.builder-logo-preview):focus-visible {
 .builder-terms-select {
   width: 100%;
   cursor: pointer;
-  appearance: auto;
+  /* Drawn chevron: the native arrow does not scale with the sheet zoom. */
+  appearance: none;
+  padding-right: 22px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f172a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 4px center;
+  background-size: 14px 14px;
 }
 
 .builder-label {
@@ -1577,7 +1590,7 @@ button:has(.builder-logo-preview):focus-visible {
   }
 }
 
-@media (max-width: 640px) {
+@container builder-sheet (max-width: 640px) {
   :where(.builder-card:not(.builder-card--readonly)) .builder-table {
     table-layout: auto;
   }
@@ -1912,7 +1925,7 @@ tr:hover .builder-row-remove {
   }
 }
 
-@media (max-width: 640px) {
+@container builder-sheet (max-width: 640px) {
   :where(.builder-card:not(.builder-card--readonly)) .builder-totals {
     max-width: 100%;
   }
