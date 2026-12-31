@@ -1,12 +1,15 @@
 import { routes } from "@/config/routes";
 import { PDF_TOOLS } from "@/features/pdf-tools/catalog";
+import { TRADE_TEMPLATE_PAGES } from "@/features/templates/lib/trade-pages";
 
 export type SiteSearchItem = {
   id: string;
   title: string;
   description: string;
   href: string;
-  group: "Pages" | "PDF tools";
+  group: "Pages" | "Calculators and guides" | "PDF tools";
+  /** Extra words people search for that are not in the title. */
+  keywords?: string;
 };
 
 export function buildSiteSearchIndex(): SiteSearchItem[] {
@@ -40,6 +43,13 @@ export function buildSiteSearchIndex(): SiteSearchItem[] {
       group: "Pages",
     },
     {
+      id: "page-about",
+      title: "About",
+      description: "Who makes SterlingSend",
+      href: routes.about,
+      group: "Pages",
+    },
+    {
       id: "page-privacy",
       title: "Privacy",
       description: "Privacy policy",
@@ -62,6 +72,41 @@ export function buildSiteSearchIndex(): SiteSearchItem[] {
     },
   ];
 
+  const help: SiteSearchItem[] = [
+    {
+      id: "calc-vat",
+      title: "UK VAT calculator",
+      description: "Add or remove VAT at 20%, 5% or 0%",
+      href: routes.calcVat,
+      group: "Calculators and guides",
+      keywords: "vat calculator tax net gross",
+    },
+    {
+      id: "calc-late-interest",
+      title: "Late payment interest calculator",
+      description: "Statutory interest and compensation on an overdue invoice",
+      href: routes.calcLateInterest,
+      group: "Calculators and guides",
+      keywords: "late payment calculator overdue interest compensation",
+    },
+    {
+      id: "guide-uk-invoice",
+      title: "What must be on a UK invoice",
+      description: "Guide to the details HMRC expects on an invoice",
+      href: routes.guideUkInvoice,
+      group: "Calculators and guides",
+      keywords: "guide vat invoice rules hmrc requirements",
+    },
+    ...TRADE_TEMPLATE_PAGES.map((page) => ({
+      id: `template-${page.slug}`,
+      title: page.h1,
+      description: page.seoDescription,
+      href: `${routes.templates}/${page.slug}`,
+      group: "Calculators and guides" as const,
+      keywords: `template ${page.label}`,
+    })),
+  ];
+
   const tools: SiteSearchItem[] = PDF_TOOLS.map((tool) => ({
     id: `tool-${tool.slug}`,
     title: tool.title,
@@ -70,7 +115,7 @@ export function buildSiteSearchIndex(): SiteSearchItem[] {
     group: "PDF tools",
   }));
 
-  return [...pages, ...tools];
+  return [...pages, ...help, ...tools];
 }
 
 export function filterSiteSearch(
@@ -83,7 +128,8 @@ export function filterSiteSearch(
     .filter(
       (item) =>
         item.title.toLowerCase().includes(q) ||
-        item.description.toLowerCase().includes(q),
+        item.description.toLowerCase().includes(q) ||
+        Boolean(item.keywords?.includes(q)),
     )
     .slice(0, 40);
 }

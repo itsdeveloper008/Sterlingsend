@@ -4,6 +4,7 @@ import { AppProviders } from "@/providers/app-providers";
 import { siteConfig } from "@/config/site";
 import { JsonLd } from "@/components/seo/json-ld";
 import "./globals.css";
+import { AUTH_HINT_COOKIE } from "@/lib/auth-hint";
 
 /**
  * UI body. Variable file (no static weight list). Not preloaded — marketing LCP
@@ -90,7 +91,18 @@ export default function RootLayout({
       lang={siteConfig.locale}
       className={`${plusJakarta.variable} ${fraunces.variable} h-full antialiased`}
       style={{ colorScheme: "light" }}
+      // The script below adds data-auth-hint before React loads.
+      suppressHydrationWarning
     >
+      <head>
+        {/* Before first paint: a signed-in visitor sees an avatar placeholder
+            instead of "Log in" while the login is being checked. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `if(document.cookie.split(";").some(function(p){return p.trim()==="${AUTH_HINT_COOKIE}=1"}))document.documentElement.setAttribute("data-auth-hint","")`,
+          }}
+        />
+      </head>
       <body
         className="min-h-full font-sans"
         style={

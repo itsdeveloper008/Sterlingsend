@@ -449,6 +449,7 @@ export function ToolWorkspace({
                 ref={fileInputRef}
                 type="file"
                 className="sr-only"
+                aria-label={`Choose files for ${tool.title}`}
                 accept={acceptAttr(tool)}
                 multiple={tool.maxFiles !== 1}
                 onChange={(e) => {

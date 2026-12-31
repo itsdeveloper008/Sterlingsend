@@ -122,6 +122,7 @@ export function ToolWorkspaceLazy({ tool }: { tool: PdfTool }) {
         ref={inputRef}
         type="file"
         className="sr-only"
+        aria-label={`Choose ${many ? "files" : "a file"} for ${tool.title}`}
         accept={acceptAttr(tool)}
         multiple={many}
         onChange={(e) => {

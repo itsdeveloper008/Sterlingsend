@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
-import { MarketingShell } from "@/features/marketing";
+import { MarketingShell } from "@/features/marketing/components/marketing-shell";
 import { getToolBySlug, PDF_TOOLS } from "@/features/pdf-tools";
 import { ToolWorkspaceLazy } from "@/features/pdf-tools/components/tool-workspace-lazy";
 import { routes } from "@/config/routes";

@@ -5,6 +5,8 @@ import { invoiceService } from "@/services/invoice.service";
 
 const PAGE_SIZE = 25;
 
+export const metadata = { title: "History" };
+
 export default async function InvoicesPage() {
   const { business } = await requireOnboarding();
 

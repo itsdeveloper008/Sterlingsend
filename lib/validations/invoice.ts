@@ -136,8 +136,9 @@ export const builderSavePayloadSchema = z
       )
       .optional(),
     templateId: z.string().max(80),
-    accent: hexColorSchema.optional(),
-    stamp: stampSchema.optional(),
+    // null is how the database stores "cleared"; treat it as none.
+    accent: hexColorSchema.nullish(),
+    stamp: stampSchema.nullish(),
     sheet: z
       .object({
         reference: z.string().max(INVOICE_LIMITS.reference),

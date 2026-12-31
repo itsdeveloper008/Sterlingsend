@@ -15,6 +15,30 @@ const SHEET_WIDTH = 780;
 
 const EDITABLE = "input, textarea, select";
 
+/** Matches `zoom` on `[data-zoomed] .invoice-sheet-scroller-inner`. */
+const ZOOMED_SCALE = 1.1429;
+
+/** Tap to zoom is for phones only; computers keep a fixed-size sheet. */
+const PHONE_QUERY = "(max-width: 639px)";
+
+/** Bring a field into view; wide right-aligned fields show their right end. */
+function revealField(scroller: HTMLElement, field: HTMLElement) {
+  field.scrollIntoView({ block: "center", inline: "nearest" });
+  const box = scroller.getBoundingClientRect();
+  const rect = field.getBoundingClientRect();
+  const left = rect.left - box.left + scroller.scrollLeft;
+  const fits = rect.width <= box.width - 16;
+  const rightAligned =
+    getComputedStyle(field).textAlign === "right" ||
+    getComputedStyle(field).textAlign === "end";
+  const target = fits
+    ? left - (box.width - rect.width) / 2
+    : rightAligned
+      ? left + rect.width - box.width + 8
+      : left - 8;
+  scroller.scrollTo({ left: Math.max(0, target) });
+}
+
 /**
  * Contains the invoice sheet so the page body never scrolls sideways.
  * When there is less room than the sheet's design width, the whole sheet
@@ -31,7 +55,20 @@ export function InvoiceSheetScroller({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
+  const [viewWidth, setViewWidth] = useState(0);
   const [zoomedIn, setZoomedIn] = useState(false);
+  const [phone, setPhone] = useState(false);
+
+  useLayoutEffect(() => {
+    const query = window.matchMedia(PHONE_QUERY);
+    const update = () => {
+      setPhone(query.matches);
+      if (!query.matches) setZoomedIn(false);
+    };
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -41,6 +78,7 @@ export function InvoiceSheetScroller({
       if (!width) return;
       const next = Math.min(1, width / SHEET_WIDTH);
       setZoom(next);
+      setViewWidth(width);
       if (next >= 1) setZoomedIn(false);
     };
     update();
@@ -53,15 +91,15 @@ export function InvoiceSheetScroller({
   const shrunk = scaled && !zoomedIn;
 
   function onFocusCapture(event: FocusEvent<HTMLDivElement>) {
-    if (!shrunk) return;
+    if (!shrunk || !phone) return;
     const target = event.target as HTMLElement;
     if (!target.matches(EDITABLE)) return;
     setZoomedIn(true);
     // After the sheet grows, bring the tapped field back into view.
     requestAnimationFrame(() =>
-      requestAnimationFrame(() =>
-        target.scrollIntoView({ block: "center", inline: "center" }),
-      ),
+      requestAnimationFrame(() => {
+        if (ref.current) revealField(ref.current, target);
+      }),
     );
   }
 
@@ -75,7 +113,7 @@ export function InvoiceSheetScroller({
 
   return (
     <>
-      {shrunk ? (
+      {shrunk && phone ? (
         <p className="invoice-sheet-hint no-print">Tap a field to zoom in</p>
       ) : null}
       <div
@@ -91,6 +129,8 @@ export function InvoiceSheetScroller({
             ? ({
                 "--sheet-width": `${SHEET_WIDTH}px`,
                 "--sheet-zoom": zoom,
+                // 16px margin so the field's border stays on screen.
+                "--zoomed-field-max": `${Math.floor((viewWidth - 16) / ZOOMED_SCALE)}px`,
               } as CSSProperties)
             : undefined
         }

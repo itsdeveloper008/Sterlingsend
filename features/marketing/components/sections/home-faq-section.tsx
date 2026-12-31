@@ -16,7 +16,8 @@ const FAQS = [
   },
   {
     q: "What tax and currency defaults does it use?",
-    a: `New invoices default to ${siteConfig.defaultCurrency}, ${siteConfig.defaultVatRate}% VAT and Net ${siteConfig.defaultPaymentTermsDays}. You can change these on the invoice.`,
+    // Matches createDefaultBuilderInvoice: no VAT until you pick a rate.
+    a: `New invoices start in ${siteConfig.defaultCurrency} with 0% VAT and 14-day payment terms. Pick 20%, 5% or 0% VAT on each line, and change the terms on the invoice.`,
   },
   {
     q: "Where do my files go?",

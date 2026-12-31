@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MarketingShell } from "@/features/marketing";
+import { MarketingShell } from "@/features/marketing/components/marketing-shell";
 import { TemplatesGallery } from "@/features/templates/components/templates-gallery";
 import { INVOICE_TEMPLATE_COUNT } from "@/pdf/templates/catalog";
 import { siteConfig } from "@/config/site";

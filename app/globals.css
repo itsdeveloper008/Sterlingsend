@@ -927,6 +927,12 @@
     max-width: 72rem;
   }
 
+  /* Room between the page heading and each box below it. Utilities such
+     as mt-10 on a child still win (they are in a later layer). */
+  .ss-page > * + * {
+    margin-top: var(--space-6);
+  }
+
   .ss-nav-active {
     background: color-mix(in srgb, var(--brand-700) 8%, transparent);
     font-weight: 500;
@@ -1177,4 +1183,16 @@ body {
   .ss-site-header .ss-nav-signup:hover {
     background: #ecfbfc !important;
   }
+}
+
+/* Login check still running: signed-in visitors (auth hint cookie) see an
+   avatar placeholder; everyone else keeps Log in / Sign up. */
+.ss-auth-pending {
+  display: none;
+}
+html[data-auth-hint] .ss-auth-pending {
+  display: inline-block;
+}
+html[data-auth-hint] [data-auth-pending] {
+  display: none;
 }

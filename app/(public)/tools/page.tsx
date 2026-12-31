@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MarketingShell } from "@/features/marketing";
+import { MarketingShell } from "@/features/marketing/components/marketing-shell";
 import { ToolsCatalog, PDF_TOOLS } from "@/features/pdf-tools";
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";

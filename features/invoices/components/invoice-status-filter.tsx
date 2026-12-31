@@ -9,6 +9,14 @@ import {
 } from "@/components/ui/select";
 import type { HistoryDisplayStatus } from "@/features/invoices/lib/display-status";
 
+/** Passed to Select so the closed box shows "All statuses", not "all". */
+const STATUS_OPTIONS = [
+  { value: "all", label: "All statuses" },
+  { value: "unpaid", label: "Unpaid" },
+  { value: "paid", label: "Paid" },
+  { value: "overdue", label: "Overdue" },
+] as const;
+
 export function InvoiceStatusFilter({
   value,
   onChange,
@@ -18,6 +26,7 @@ export function InvoiceStatusFilter({
 }) {
   return (
     <Select
+      items={STATUS_OPTIONS}
       value={value}
       onValueChange={(next) =>
         onChange(next as HistoryDisplayStatus | "all")
@@ -27,10 +36,11 @@ export function InvoiceStatusFilter({
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="all">All statuses</SelectItem>
-        <SelectItem value="unpaid">Unpaid</SelectItem>
-        <SelectItem value="paid">Paid</SelectItem>
-        <SelectItem value="overdue">Overdue</SelectItem>
+        {STATUS_OPTIONS.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.label}
+          </SelectItem>
+        ))}
       </SelectContent>
     </Select>
   );

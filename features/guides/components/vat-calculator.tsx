@@ -3,6 +3,12 @@
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 
+/** £1,234,567.89, the same way the invoice shows money. */
+const gbp = new Intl.NumberFormat("en-GB", {
+  style: "currency",
+  currency: "GBP",
+});
+
 const RATES = [0, 5, 20] as const;
 
 export function VatCalculator() {
@@ -27,7 +33,7 @@ export function VatCalculator() {
 
   async function copyResult() {
     if (!result) return;
-    const text = `Net £${result.net.toFixed(2)}; VAT (${rate}%) £${result.vat.toFixed(2)}; Gross £${result.gross.toFixed(2)}`;
+    const text = `Net ${gbp.format(result.net)}; VAT (${rate}%) ${gbp.format(result.vat)}; Gross ${gbp.format(result.gross)}`;
     await navigator.clipboard.writeText(text);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1500);
@@ -80,19 +86,19 @@ export function VatCalculator() {
           <div>
             <dt className="text-[var(--secondary-text)]">Net</dt>
             <dd className="text-lg font-semibold tabular-nums">
-              £{result.net.toFixed(2)}
+              {gbp.format(result.net)}
             </dd>
           </div>
           <div>
             <dt className="text-[var(--secondary-text)]">VAT</dt>
             <dd className="text-lg font-semibold tabular-nums">
-              £{result.vat.toFixed(2)}
+              {gbp.format(result.vat)}
             </dd>
           </div>
           <div>
             <dt className="text-[var(--secondary-text)]">Gross</dt>
             <dd className="text-lg font-semibold tabular-nums">
-              £{result.gross.toFixed(2)}
+              {gbp.format(result.gross)}
             </dd>
           </div>
         </dl>

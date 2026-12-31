@@ -31,6 +31,27 @@ export function InvoiceStampOverlay({
 
   const widthPct = STAMP_SIZE_PCT[stamp.size];
 
+  // A stamp still where createStamp put it follows the totals as items are
+  // added or removed; once dragged, it stays where the user left it.
+  const stampRef = useRef(stamp);
+  stampRef.current = stamp;
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  useEffect(() => {
+    const card = rootRef.current?.offsetParent as HTMLElement | null;
+    if (!card) return;
+    const observer = new ResizeObserver(() => {
+      const current = stampRef.current;
+      if (!isAutoPlaced(current)) return;
+      const spot = emptySpotForStamp();
+      if (spot.x === current.x && spot.y === current.y) return;
+      lastAutoSpot = spot;
+      onChangeRef.current({ ...current, ...spot });
+    });
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, []);
+
   const clampToSheet = useCallback((x: number, y: number) => {
     const sheet = rootRef.current?.offsetParent as HTMLElement | null;
     const el = rootRef.current;
@@ -142,11 +163,24 @@ export function InvoiceStampOverlay({
   );
 }
 
+/** Last spot chosen by createStamp (or the follow-the-totals update). */
+let lastAutoSpot: { x: number; y: number } | null = null;
+
+function isAutoPlaced(stamp: InvoiceStamp) {
+  return (
+    lastAutoSpot !== null &&
+    stamp.x === lastAutoSpot.x &&
+    stamp.y === lastAutoSpot.y
+  );
+}
+
 export function createStamp(
   type: InvoiceStamp["type"],
   size: InvoiceStampSize = "M",
 ): InvoiceStamp {
-  return { type, size, ...emptySpotForStamp() };
+  const spot = emptySpotForStamp();
+  lastAutoSpot = spot;
+  return { type, size, ...spot };
 }
 
 /**
@@ -161,8 +195,13 @@ function emptySpotForStamp(): { x: number; y: number } {
   const totals = card?.querySelector<HTMLElement>(".builder-totals");
   if (!card || !totals) return { ...DEFAULT_STAMP_POSITION };
   const cardRect = card.getBoundingClientRect();
-  const totalsRect = totals.getBoundingClientRect();
   if (!cardRect.height) return { ...DEFAULT_STAMP_POSITION };
-  const y = ((totalsRect.top - cardRect.top) / cardRect.height) * 100;
+  // Below the last item and the Add Item button, level with the totals.
+  const addItem = card.querySelector<HTMLElement>(".builder-add-item");
+  const top = Math.max(
+    totals.getBoundingClientRect().top,
+    addItem ? addItem.getBoundingClientRect().bottom + 12 : 0,
+  );
+  const y = ((top - cardRect.top) / cardRect.height) * 100;
   return { x: 7, y: Math.round(Math.min(Math.max(y, 0), 90) * 10) / 10 };
 }

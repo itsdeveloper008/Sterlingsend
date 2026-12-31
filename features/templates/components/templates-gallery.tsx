@@ -134,10 +134,12 @@ export function TemplatesGallery({
         {cards.map((layout, index) => {
           const isDepth = DEPTH_LAYOUT_IDS.includes(layout.id);
           return (
+          // No glass blur here: nine blurred cards made scrolling stutter,
+          // and the cards sit on a plain page anyway.
           <li key={layout.id}>
             <article
               className={cn(
-                "ss-card-lift group relative flex h-full flex-col overflow-hidden rounded-2xl bg-card glass",
+                "ss-card-lift group relative flex h-full flex-col overflow-hidden rounded-2xl bg-card",
                 selectedId === layout.id &&
                   "ring-2 ring-[var(--brand-600)] ring-offset-2",
               )}

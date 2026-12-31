@@ -426,6 +426,11 @@
   border-radius: 6px;
   padding: 6px 8px;
 }
+/* Grey detail text on the tinted band: darker grey keeps 4.5:1. */
+.tpl-preview[data-layout="edge"] .tpl-preview-header .tpl-preview-no,
+.tpl-preview[data-layout="edge"] .tpl-preview-header .tpl-preview-biz p {
+  color: #475569;
+}
 .tpl-preview[data-layout="edge"] .tpl-preview-title {
   color: var(--inv-accent-dark);
 }
@@ -581,4 +586,12 @@
   right: 12px; top: 18px; width: 12px; height: 12px;
   background: var(--inv-accent-soft);
   border: 1px solid var(--inv-accent);
+}
+
+/* Gallery cards below the first rows: skip drawing the preview until it
+   scrolls near. Its size comes from the card (100% of a fixed-ratio box),
+   and the card clips it, so nothing shifts or gets cut. */
+.tpl-preview--lazy {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
 }

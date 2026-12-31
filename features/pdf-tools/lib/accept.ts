@@ -73,13 +73,17 @@ export async function checkFileForTool(
 /** Plain words for errors that would otherwise show code-level text. */
 export function friendlyToolError(error: unknown): string {
   if (!(error instanceof Error)) return "Could not process the file.";
+  // pdf-lib and pdf.js (PDF to Word, Edit PDF) word damage differently.
   if (
     error instanceof TypeError ||
-    /cannot read properties|undefined|null|invalid object|failed to parse|no pdf header/i.test(
+    /^(InvalidPDFException|FormatError|UnknownErrorException)$/.test(
+      error.name,
+    ) ||
+    /cannot read properties|undefined|null|invalid object|failed to parse|no pdf header|invalid pdf structure|bad xref|xref|trailer|unexpected end/i.test(
       error.message,
     )
   ) {
-    return "This PDF looks damaged and could not be read. Try another copy of the file.";
+    return "This file is not a valid PDF, or it is damaged.";
   }
   return error.message;
 }

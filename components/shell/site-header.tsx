@@ -36,9 +36,7 @@ const AccountMenu = dynamic(
     })),
   {
     ssr: false,
-    loading: () => (
-      <span className="ss-nav-avatar clay-teal" aria-hidden />
-    ),
+    loading: () => <span className="ss-nav-avatar clay-teal" aria-hidden />,
   },
 );
 
@@ -62,7 +60,10 @@ function openSiteSearch() {
   window.dispatchEvent(new Event("ss-open-search"));
 }
 
-function initials(name: string | null | undefined, email: string | null | undefined) {
+function initials(
+  name: string | null | undefined,
+  email: string | null | undefined,
+) {
   const source = (name?.trim() || email?.trim() || "?").slice(0, 40);
   const parts = source.split(/[\s@._-]+/).filter(Boolean);
   if (parts.length >= 2) {
@@ -157,12 +158,14 @@ function PdfToolsMegaMenu({
           >
             <div className="ss-pdf-mega-grid">
               {MEGA_COLUMNS.map((keys, colIdx) => (
-                <div key={colIdx} className="ss-pdf-mega-col flex flex-col gap-5">
+                <div
+                  key={colIdx}
+                  className="ss-pdf-mega-col flex flex-col gap-5"
+                >
                   {keys.map((key) => {
-                    const tools = PDF_TOOLS.filter((t) => t.category === key).slice(
-                      0,
-                      6,
-                    );
+                    const tools = PDF_TOOLS.filter(
+                      (t) => t.category === key,
+                    ).slice(0, 6);
                     return (
                       <div key={key}>
                         <p className="ss-pdf-mega-heading">
@@ -219,7 +222,10 @@ function PdfToolsMegaMenu({
       <button
         ref={triggerRef}
         type="button"
-        className={cn("ss-nav-link ss-nav-chevron", (open || active) && "is-active")}
+        className={cn(
+          "ss-nav-link ss-nav-chevron",
+          (open || active) && "is-active",
+        )}
         aria-label="Show PDF tools menu"
         aria-expanded={open}
         aria-haspopup="true"
@@ -227,7 +233,10 @@ function PdfToolsMegaMenu({
         onClick={() => onOpenChange(!open)}
       >
         <ChevronDown
-          className={cn("h-3.5 w-3.5 opacity-70 transition-transform", open && "rotate-180")}
+          className={cn(
+            "h-3.5 w-3.5 opacity-70 transition-transform",
+            open && "rotate-180",
+          )}
           aria-hidden
         />
       </button>
@@ -279,7 +288,8 @@ export function SiteHeader({
   const historyActive =
     pathname === routes.invoices || pathname.startsWith(`${routes.invoices}/`);
   const templatesActive =
-    pathname === routes.templates || pathname.startsWith(`${routes.templates}/`);
+    pathname === routes.templates ||
+    pathname.startsWith(`${routes.templates}/`);
   const toolsActive =
     pathname === routes.tools || pathname.startsWith(`${routes.tools}/`);
 
@@ -295,9 +305,17 @@ export function SiteHeader({
   return (
     <header className="ss-site-header no-print" onKeyDown={onPdfKeyDown}>
       <div className="ss-site-header-bar">
-        <Logo href={routes.home} size={32} tone="onDark" className="ss-nav-logo shrink-0" />
+        <Logo
+          href={routes.home}
+          size={32}
+          tone="onDark"
+          className="ss-nav-logo shrink-0"
+        />
 
-        <nav className="ss-nav-centre hidden min-[900px]:flex" aria-label="Primary">
+        <nav
+          className="ss-nav-centre hidden min-[900px]:flex"
+          aria-label="Primary"
+        >
           <div className="ss-nav-pill">
             <Link
               href={routes.createInvoice}
@@ -353,19 +371,30 @@ export function SiteHeader({
               />
             ) : (
               <>
-                <ButtonLink
-                  variant="ghost"
-                  href={routes.login}
-                  className="ss-nav-login h-11 px-3 text-[15px] font-semibold text-[#334155]"
+                {loading ? (
+                  <span
+                    className="ss-auth-pending clay-teal ss-nav-avatar"
+                    aria-hidden
+                  />
+                ) : null}
+                <span
+                  className="contents"
+                  data-auth-pending={loading ? "" : undefined}
                 >
-                  Log in
-                </ButtonLink>
-                <ButtonLink
-                  href={routes.signup}
-                  className="ss-nav-signup clay-teal inline-flex h-11 items-center justify-center px-4 text-[15px] font-semibold text-white"
-                >
-                  Sign up
-                </ButtonLink>
+                  <ButtonLink
+                    variant="ghost"
+                    href={routes.login}
+                    className="ss-nav-login h-11 px-3 text-[15px] font-semibold text-[#334155]"
+                  >
+                    Log in
+                  </ButtonLink>
+                  <ButtonLink
+                    href={routes.signup}
+                    className="ss-nav-signup clay-teal inline-flex h-11 items-center justify-center px-4 text-[15px] font-semibold text-white"
+                  >
+                    Sign up
+                  </ButtonLink>
+                </span>
               </>
             )}
           </div>

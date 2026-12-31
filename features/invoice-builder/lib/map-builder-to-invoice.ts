@@ -36,8 +36,9 @@ export function builderToSavePayload(
     currency: invoice.currency,
     invoiceNumber: invoice.invoiceNumber.trim() || undefined,
     templateId: invoice.templateId,
-    accent: invoice.accent,
-    stamp: invoice.stamp,
+    // The database keeps a cleared stamp or colour as null; send "none".
+    accent: invoice.accent ?? undefined,
+    stamp: invoice.stamp ?? undefined,
     // Kept with the invoice so reopening it shows exactly what was sent.
     sheet: {
       reference: invoice.reference.trim(),
@@ -73,8 +74,8 @@ export function invoiceDocToBuilder(doc: {
   clientAddress?: string;
   items: InvoiceFormLineItem[];
   templateId?: string;
-  accent?: string;
-  stamp?: BuilderInvoice["stamp"];
+  accent?: string | null;
+  stamp?: BuilderInvoice["stamp"] | null;
   sheet?: InvoiceSheetDetails;
 }): Partial<BuilderInvoice> {
   const sheet = doc.sheet;
@@ -96,8 +97,8 @@ export function invoiceDocToBuilder(doc: {
     currency: doc.currency,
     notes: doc.notes ?? "",
     templateId: doc.templateId,
-    accent: doc.accent,
-    stamp: doc.stamp,
+    accent: doc.accent ?? undefined,
+    stamp: doc.stamp ?? undefined,
     customer: {
       name: doc.clientName,
       email: doc.clientEmail ?? "",

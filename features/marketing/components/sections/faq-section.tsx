@@ -26,7 +26,7 @@ const faqs = [
   },
   {
     q: "Is it suitable for UK businesses?",
-    a: "Yes. SterlingSend is built for UK freelancers, consultants, agencies, and small businesses. Invoices use GBP, en-GB formatting, 20% VAT by default, and Net 30 payment terms.",
+    a: "Yes. SterlingSend is built for UK freelancers, consultants, agencies, and small businesses. Invoices use GBP and UK dates, start at 14-day payment terms, and let you set VAT on each line (20%, 5% or 0%).",
   },
   {
     q: "Do you process online payments?",

@@ -5,22 +5,10 @@ import { requireOnboarding } from "@/actions/auth.actions";
 import { businessService } from "@/services/business.service";
 import { routes } from "@/config/routes";
 import { z } from "zod";
-import { businessTypeSchema, phoneSchema } from "@/lib/validations/onboarding";
-
-const accountSchema = z.object({
-  businessName: z
-    .string()
-    .min(2, "Business name must be at least 2 characters")
-    .max(120),
-  email: z.string().email("Enter a valid email"),
-  businessType: businessTypeSchema,
-  phone: phoneSchema,
-  addressLine1: z.string().trim().max(160),
-  city: z.string().trim().max(80),
-  postcode: z.string().trim().max(12),
-});
-
-export type AccountInput = z.input<typeof accountSchema>;
+import {
+  accountSchema,
+  type AccountInput,
+} from "@/lib/validations/account";
 
 export type AccountActionResult =
   | { success: true }

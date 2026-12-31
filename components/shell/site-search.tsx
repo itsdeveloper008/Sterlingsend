@@ -51,7 +51,7 @@ export function SiteSearch({
     if (!open) setQuery("");
   }, [open]);
 
-  const groups = ["Pages", "PDF tools"] as const;
+  const groups = ["Pages", "Calculators and guides", "PDF tools"] as const;
 
   return (
     <CommandDialog

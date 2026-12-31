@@ -19,6 +19,7 @@ import {
   renderPageToCanvas,
 } from "@/features/pdf-tools/lib/engine/pdfjs-helpers";
 import { stemName } from "@/features/pdf-tools/lib/download";
+import { friendlyToolError } from "@/features/pdf-tools/lib/accept";
 
 export type EditPdfHandle = {
   exportEdited: () => Promise<{
@@ -296,7 +297,7 @@ export const EditPdfEditor = forwardRef<
         if (!alive) return;
         setError(
           err instanceof Error
-            ? err.message
+            ? friendlyToolError(err)
             : "Could not open this PDF for editing.",
         );
         setReady(false);

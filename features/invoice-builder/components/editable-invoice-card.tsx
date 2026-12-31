@@ -431,6 +431,7 @@ export function EditableInvoiceCard({
               type="file"
               accept="image/png,image/jpeg,image/jpg,image/svg+xml"
               className="sr-only"
+              aria-label="Upload your logo"
               onChange={(event) => {
                 const file = event.target.files?.[0] ?? null;
                 event.target.value = "";

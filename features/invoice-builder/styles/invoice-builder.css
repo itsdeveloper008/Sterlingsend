@@ -156,7 +156,7 @@
   margin-top: 56px;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1140px) {
   .builder-actions-row {
     display: flex;
   }
@@ -360,8 +360,20 @@
   .builder-stack-sheet .invoice-sheet-scroller[data-zoomed] .invoice-sheet-scroller-inner {
     width: var(--sheet-width);
     min-width: var(--sheet-width);
-    /* 15px sheet text → 16px, the size phones keep without auto-zooming. */
-    zoom: 1.0667;
+    /* Smallest field text (14px) → 16px, the size phones keep without
+       auto-zooming. */
+    zoom: 1.1429;
+  }
+
+  /* A field wider than the phone screen could never be seen whole, so cap
+     it at the visible width (set by InvoiceSheetScroller). */
+  .invoice-sheet-scroller[data-zoomed] :is(input, textarea, select) {
+    max-width: var(--zoomed-field-max, none);
+  }
+
+  /* The item description is 13px on the sheet; 14px while zoomed in. */
+  .invoice-sheet-scroller[data-zoomed] .builder-table .builder-field--area {
+    font-size: 14px;
   }
 }
 
@@ -1936,7 +1948,8 @@ tr:hover .builder-row-remove {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #64748b;
+  /* #64748b was 4.3:1 on the tinted total box; this is 7:1. */
+  color: #475569;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2491,66 +2504,7 @@ body.builder-pdf-export .builder-stamp-done {
   }
 }
 
-@media (min-width: 900px) and (max-width: 1139px) {
-  .builder-workspace {
-    max-width: calc(780px + 24px + 64px);
-    display: grid;
-    grid-template-columns: minmax(0, 780px) 64px;
-    gap: 24px;
-    align-items: start;
-    justify-content: center;
-  }
-
-  .inv-panel:not(.inv-panel--compact) .inv-panel-section p,
-  .inv-panel:not(.inv-panel--compact) .inv-panel-template-name,
-  .inv-panel:not(.inv-panel--compact) .inv-panel-guest,
-  .inv-panel:not(.inv-panel--compact) .inv-panel-status,
-  .inv-panel:not(.inv-panel--compact) .inv-panel-confirm,
-  .inv-panel:not(.inv-panel--compact) .inv-panel-thumb,
-  .inv-panel:not(.inv-panel--compact) .inv-panel-kicker,
-  .inv-panel:not(.inv-panel--compact) .inv-stamp-inline {
-    /* rail mode handled via data attribute */
-  }
-
-  .builder-workspace[data-rail="true"] .inv-panel {
-    padding: 12px 8px;
-    width: 64px;
-  }
-
-  .builder-workspace[data-rail="true"] .inv-panel-kicker,
-  .builder-workspace[data-rail="true"] .inv-panel-status,
-  .builder-workspace[data-rail="true"] .inv-panel-template-meta,
-  .builder-workspace[data-rail="true"] .inv-panel-guest,
-  .builder-workspace[data-rail="true"] .inv-panel-confirm,
-  .builder-workspace[data-rail="true"] .inv-panel-thumb,
-  .builder-workspace[data-rail="true"] .inv-stamp-inline,
-  .builder-workspace[data-rail="true"] .inv-panel-divider {
-    display: none;
-  }
-
-  .builder-workspace[data-rail="true"] .inv-panel-template-rail {
-    display: inline-flex !important;
-  }
-
-  .builder-workspace[data-rail="true"] .inv-panel-btn-outline,
-  .builder-workspace[data-rail="true"] .inv-panel-btn-primary {
-    width: 48px;
-    height: 48px;
-    padding: 0;
-    font-size: 0;
-    gap: 0;
-  }
-
-  .builder-workspace[data-rail="true"] .inv-panel-btn-outline svg,
-  .builder-workspace[data-rail="true"] .inv-panel-btn-primary svg {
-    margin: 0;
-  }
-
-  .builder-workspace[data-rail="true"] .inv-panel-link {
-    display: none;
-  }
-}
-
+/* Template button for the old narrow rail; the full panel never needs it. */
 .inv-panel-template-rail {
   display: none !important;
 }
@@ -2900,7 +2854,7 @@ body.builder-pdf-export .builder-stamp-done {
   backdrop-filter: none;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1139px) {
   .builder-workspace-panel {
     display: none;
   }
@@ -3201,7 +3155,7 @@ body.builder-pdf-export .builder-service-picker-wrap {
 }
 
 /* Mobile bar: Options / Share sit on the dark bar, so they need light text */
-@media (max-width: 899px) {
+@media (max-width: 1139px) {
   .builder-mobile-bar {
     gap: 0.5rem;
   }
@@ -3351,7 +3305,7 @@ body.builder-pdf-export .builder-service-picker-wrap {
 }
 
 /* Fixed mobile bar would cover the last lines */
-@media (max-width: 899px) {
+@media (max-width: 1139px) {
   .builder-guide {
     padding-bottom: 120px;
   }

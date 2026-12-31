@@ -3,6 +3,8 @@ import { AccountPage } from "@/features/account/components/account-page";
 import { settingsService } from "@/services/settings.service";
 import { getInvoiceTemplate } from "@/pdf/templates/catalog";
 
+export const metadata = { title: "Account" };
+
 export default async function AccountRoutePage() {
   const { business } = await requireOnboarding();
   const settings = await settingsService.getByBusinessId(business.id);

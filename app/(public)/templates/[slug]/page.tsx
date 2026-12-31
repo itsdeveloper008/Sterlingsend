@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MarketingShell } from "@/features/marketing";
+import { MarketingShell } from "@/features/marketing/components/marketing-shell";
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
 import { JsonLd } from "@/components/seo/json-ld";

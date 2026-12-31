@@ -1,8 +1,11 @@
 import { INVOICE_STATUSES, type InvoiceStatus } from "@/types";
 
 const TRANSITIONS: Record<InvoiceStatus, InvoiceStatus[]> = {
+  // Builder invoices are sent outside the app (PDF, WhatsApp, email) and
+  // stay drafts, so "Mark as paid" must work straight from draft.
   [INVOICE_STATUSES.DRAFT]: [
     INVOICE_STATUSES.SENT,
+    INVOICE_STATUSES.PAID,
     INVOICE_STATUSES.CANCELLED,
   ],
   [INVOICE_STATUSES.SENT]: [

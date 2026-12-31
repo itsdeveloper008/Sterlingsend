@@ -1,4 +1,9 @@
-import type { InvoiceItem, InvoiceStatus, InvoiceTotals } from "@/types";
+import type {
+  InvoiceItem,
+  InvoiceSheetDetails,
+  InvoiceStatus,
+  InvoiceTotals,
+} from "@/types";
 import { DEFAULT_INVOICE_TEMPLATE_ID } from "@/pdf/templates/catalog";
 
 /** @deprecated Prefer DEFAULT_INVOICE_TEMPLATE_ID from catalog */
@@ -54,6 +59,10 @@ export interface InvoicePdfDocument {
     accent: string;
     name: string;
   };
+  /** Accent chosen in the builder. */
+  accent?: string;
+  /** Sender, reference, terms and bank details as typed on the sheet. */
+  sheet?: InvoiceSheetDetails;
 }
 
 export type PdfActionState = "idle" | "loading" | "generating" | "ready" | "error";

@@ -133,7 +133,6 @@ export function InvoiceBuilderPage({
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [shareFile, setShareFile] = useState<File | null>(null);
-  const [isRail, setIsRail] = useState(false);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [showOnboardingPrompt, setShowOnboardingPrompt] = useState(false);
   const [showRestoredBanner, setShowRestoredBanner] = useState(false);
@@ -334,16 +333,6 @@ export function InvoiceBuilderPage({
       if (saveTimer.current) window.clearTimeout(saveTimer.current);
     };
   }, [invoice, dirty, isLoggedIn, savedId, persist]);
-
-  useEffect(() => {
-    function onResize() {
-      const w = window.innerWidth;
-      setIsRail(w >= 900 && w < 1140);
-    }
-    onResize();
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
 
   useEffect(() => {
     if (!optionsOpen) return;
@@ -577,10 +566,7 @@ export function InvoiceBuilderPage({
         </p>
       </div>
 
-      <div
-        className="builder-workspace"
-        data-rail={isRail ? "true" : undefined}
-      >
+      <div className="builder-workspace">
         <div className="builder-workspace-sheet">
           {showRestoredBanner && isLoggedIn ? (
             <p

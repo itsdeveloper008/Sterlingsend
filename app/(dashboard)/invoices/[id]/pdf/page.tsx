@@ -17,6 +17,8 @@ function PdfPreviewFallback() {
   );
 }
 
+export const metadata = { title: "Invoice preview" };
+
 export default async function InvoicePdfPage({
   params,
 }: {

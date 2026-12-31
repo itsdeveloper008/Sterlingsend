@@ -38,7 +38,8 @@ export function buildInvoicePdfDocument({
         business.addressLine2,
         business.city,
         business.postcode,
-        business.country,
+        // No country: the editor leaves it out, and the Account default
+        // ("United Kingdom") was being added to addresses abroad.
       ]),
     },
     customer: {
@@ -49,7 +50,9 @@ export function buildInvoicePdfDocument({
       ),
     },
     templateId: template.id,
-    stamp: invoice.stamp,
+    stamp: invoice.stamp ?? undefined,
+    accent: invoice.accent ?? undefined,
+    sheet: invoice.sheet,
     theme: {
       layout: template.layout,
       primary: template.primary,

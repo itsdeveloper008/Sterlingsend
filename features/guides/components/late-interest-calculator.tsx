@@ -3,6 +3,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 
+/** £1,234,567.89, the same way the invoice shows money. */
+const gbp = new Intl.NumberFormat("en-GB", {
+  style: "currency",
+  currency: "GBP",
+});
+
 /**
  * Bank of England Bank Rate on each reference day (31 December and 30 June).
  * Add the next row when a new six-month period starts.
@@ -92,7 +98,7 @@ export function LateInterestCalculator() {
 
   async function copyResult() {
     if (!claim) return;
-    const text = `Interest £${claim.interest.toFixed(2)} (${claim.annualRate}% a year for ${daysLate} days); fixed compensation £${claim.compensation}; total £${claim.total.toFixed(2)}`;
+    const text = `Interest ${gbp.format(claim.interest)} (${claim.annualRate}% a year for ${daysLate} days); fixed compensation ${gbp.format(claim.compensation)}; total ${gbp.format(claim.total)}`;
     await navigator.clipboard.writeText(text);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1500);
@@ -159,19 +165,19 @@ export function LateInterestCalculator() {
           <div>
             <dt className="text-[var(--secondary-text)]">Interest</dt>
             <dd className="text-lg font-semibold tabular-nums">
-              £{claim.interest.toFixed(2)}
+              {gbp.format(claim.interest)}
             </dd>
           </div>
           <div>
             <dt className="text-[var(--secondary-text)]">Fixed compensation</dt>
             <dd className="text-lg font-semibold tabular-nums">
-              £{claim.compensation.toFixed(2)}
+              {gbp.format(claim.compensation)}
             </dd>
           </div>
           <div>
             <dt className="text-[var(--secondary-text)]">Total claim</dt>
             <dd className="text-lg font-semibold tabular-nums">
-              £{claim.total.toFixed(2)}
+              {gbp.format(claim.total)}
             </dd>
           </div>
         </dl>

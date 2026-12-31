@@ -103,10 +103,14 @@ export function contrastRatio(a: string, b: string): number {
   return (light + 0.05) / (dark + 0.05);
 }
 
-/** Darken until text on white reaches 4.5:1 (or give up after steps). */
-export function ensureTextOnWhite(hex: string, min = 4.5): string {
+/** Darken until text on `background` reaches 4.5:1 (or give up after steps). */
+export function ensureTextOnWhite(
+  hex: string,
+  min = 4.5,
+  background = "#FFFFFF",
+): string {
   let current = hex;
-  if (contrastRatio(current, "#FFFFFF") >= min) return current;
+  if (contrastRatio(current, background) >= min) return current;
   const rgb = parseHex(hex);
   if (!rgb) return DEFAULT_ACCENT_HEX;
   for (let i = 0; i < 24; i++) {
@@ -114,7 +118,7 @@ export function ensureTextOnWhite(hex: string, min = 4.5): string {
     rgb.g *= 0.92;
     rgb.b *= 0.92;
     current = toHex(rgb.r, rgb.g, rgb.b);
-    if (contrastRatio(current, "#FFFFFF") >= min) return current;
+    if (contrastRatio(current, background) >= min) return current;
   }
   return "#0F172A";
 }
@@ -132,9 +136,11 @@ export function normalizeHex(input: string): string | null {
 
 export function computeAccentVars(chosen: string): AccentVars {
   const fill = normalizeHex(chosen) ?? DEFAULT_ACCENT_HEX;
-  const text = ensureTextOnWhite(fill);
-  const onAccent = onAccentText(fill);
   const soft = mixWithWhite(fill, 92);
+  // Accent text also sits on the soft tint (total boxes), which is darker
+  // than white, so it has to be readable there too.
+  const text = ensureTextOnWhite(fill, 4.5, soft);
+  const onAccent = onAccentText(fill);
   const softer = mixWithWhite(fill, 96);
   const dark = mixWithBlack(fill, 38);
   const mid = mixWithBlack(fill, 32);

@@ -21,6 +21,7 @@ import {
   normalizeHex,
 } from "@/lib/invoice-accent";
 import { cn } from "@/lib/utils";
+import { accountSchema } from "@/lib/validations/account";
 
 export function AccountPage({
   businessId,
@@ -63,16 +64,29 @@ export function AccountPage({
   function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
+    const input = {
+      businessName: name,
+      email: accountEmail,
+      businessType: type as (typeof BUSINESS_TYPES)[number],
+      phone: accountPhone,
+      addressLine1: address,
+      city: accountCity,
+      postcode: accountPostcode,
+    };
+    // Same rules as the server, so mistakes show before anything is sent.
+    const checked = accountSchema.safeParse(input);
+    if (!checked.success) {
+      const next: Record<string, string> = {};
+      for (const issue of checked.error.issues) {
+        const key = String(issue.path[0]);
+        next[key] ??= issue.message;
+      }
+      setFieldErrors(next);
+      setError("Check the highlighted fields.");
+      return;
+    }
     startTransition(async () => {
-      const result = await updateAccountAction({
-        businessName: name,
-        email: accountEmail,
-        businessType: type as (typeof BUSINESS_TYPES)[number],
-        phone: accountPhone,
-        addressLine1: address,
-        city: accountCity,
-        postcode: accountPostcode,
-      });
+      const result = await updateAccountAction(input);
       if (!result.success) {
         const next: Record<string, string> = {};
         for (const [key, messages] of Object.entries(result.fieldErrors ?? {})) {
@@ -154,6 +168,7 @@ export function AccountPage({
             label="Postcode"
             value={accountPostcode}
             onChange={setAccountPostcode}
+            error={fieldErrors.postcode}
             autoComplete="postal-code"
           />
         </div>
