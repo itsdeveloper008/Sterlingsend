@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import {
   ChevronDown,
@@ -159,9 +165,13 @@ export function InvoiceBuilderPage({
       if (!payload.clientName.trim()) {
         setSaveStatus("needs-client");
         if (reason === "manual") {
-          toast.info("Add a client name (Bill to) to save this invoice to History");
+          toast.info(
+            "Add a client name (Bill to) to save this invoice to History",
+          );
         } else if (reason === "download" || reason === "print") {
-          toast.warning("Not saved to History: add a client name (Bill to) first.");
+          toast.warning(
+            "Not saved to History: add a client name (Bill to) first.",
+          );
         }
         return false;
       }
@@ -179,7 +189,11 @@ export function InvoiceBuilderPage({
       const result = await saveBuilderInvoiceAction(savedId, payload);
       if (!result.success) {
         setSaveStatus("error");
-        if (reason === "manual" || reason === "download" || reason === "print") {
+        if (
+          reason === "manual" ||
+          reason === "download" ||
+          reason === "print"
+        ) {
           toast.error(result.error);
         }
         return false;
@@ -257,9 +271,15 @@ export function InvoiceBuilderPage({
       if (!defaults) return;
       const current = invoiceRef.current;
       const pick = (typed: string, saved: string) => typed.trim() || saved;
-      const paymentEmpty = !Object.values(current.payment).some((v) => v.trim());
-      const savedPayment = Object.values(defaults.payment).some((v) => v.trim());
-      const senderEmpty = !Object.values(current.business).some((v) => v.trim());
+      const paymentEmpty = !Object.values(current.payment).some((v) =>
+        v.trim(),
+      );
+      const savedPayment = Object.values(defaults.payment).some((v) =>
+        v.trim(),
+      );
+      const senderEmpty = !Object.values(current.business).some((v) =>
+        v.trim(),
+      );
       // A reopened invoice that kept its sender is left exactly as saved.
       if (reopened && !senderEmpty) {
         // Logos live on the Account, not on each invoice.
@@ -314,7 +334,11 @@ export function InvoiceBuilderPage({
       if (match && !invoiceRef.current.customer.name.trim()) {
         dispatch({
           type: "patchCustomer",
-          patch: { name: match.name, email: match.email, address: match.address },
+          patch: {
+            name: match.name,
+            email: match.email,
+            address: match.address,
+          },
         });
       }
     })();
@@ -497,36 +521,39 @@ export function InvoiceBuilderPage({
   const servicePicker =
     savedServices.length > 0 ? (
       <span className="builder-service-picker-wrap">
-      <Plus className="builder-service-picker-icon" aria-hidden />
-      <ChevronDown className="builder-service-picker-chevron" aria-hidden />
-      <select
-        className="builder-service-picker clay"
-        value=""
-        onChange={(event) => {
-          const service = savedServices.find((s) => s.id === event.target.value);
-          if (!service) return;
-          const description = service.description
-            ? `${service.name}\n${service.description}`
-            : service.name;
-          dispatch({
-            type: "addItem",
-            item: {
-              description: description.slice(0, 500),
-              quantity: 1,
-              unitPrice: service.unitPrice,
-              vatRate: service.vatRate,
-            },
-          });
-        }}
-        aria-label="Add a saved service"
-      >
-        <option value="">Saved service</option>
-        {savedServices.map((service) => (
-          <option key={service.id} value={service.id}>
-            {service.name} · {formatInvoiceCurrency(service.unitPrice, invoice.currency)}
-          </option>
-        ))}
-      </select>
+        <Plus className="builder-service-picker-icon" aria-hidden />
+        <ChevronDown className="builder-service-picker-chevron" aria-hidden />
+        <select
+          className="builder-service-picker clay"
+          value=""
+          onChange={(event) => {
+            const service = savedServices.find(
+              (s) => s.id === event.target.value,
+            );
+            if (!service) return;
+            const description = service.description
+              ? `${service.name}\n${service.description}`
+              : service.name;
+            dispatch({
+              type: "addItem",
+              item: {
+                description: description.slice(0, 500),
+                quantity: 1,
+                unitPrice: service.unitPrice,
+                vatRate: service.vatRate,
+              },
+            });
+          }}
+          aria-label="Add a saved service"
+        >
+          <option value="">Saved service</option>
+          {savedServices.map((service) => (
+            <option key={service.id} value={service.id}>
+              {service.name} ·{" "}
+              {formatInvoiceCurrency(service.unitPrice, invoice.currency)}
+            </option>
+          ))}
+        </select>
       </span>
     ) : null;
 
@@ -559,84 +586,87 @@ export function InvoiceBuilderPage({
       <SiteHeader />
       <SiteSearchBridge />
 
-      <div className="builder-intro no-print">
-        <h1>Free UK VAT invoice generator</h1>
-        <p>
-          Fill it in, pick a template, download the PDF. No signup needed.
-        </p>
-      </div>
+      {/* Target of "Skip to content", and the page's main landmark. */}
+      <main id="main">
+        <div className="builder-intro no-print">
+          <h1>Free UK VAT invoice generator</h1>
+          <p>
+            Fill it in, pick a template, download the PDF. No signup needed.
+          </p>
+        </div>
 
-      <div className="builder-workspace">
-        <div className="builder-workspace-sheet">
-          {showRestoredBanner && isLoggedIn ? (
-            <p
-              className="no-print mb-4 rounded-[14px] border border-[#A5E9EB] bg-[#E7F7F8] px-4 py-3 text-sm text-[#0B4652]"
-              role="status"
-            >
-              Your draft is back.{" "}
-              <button
-                type="button"
-                className="font-semibold underline-offset-2 hover:underline"
-                onClick={() => void persist("manual")}
+        <div className="builder-workspace">
+          <div className="builder-workspace-sheet">
+            {showRestoredBanner && isLoggedIn ? (
+              <p
+                className="no-print mb-4 rounded-[14px] border border-[#A5E9EB] bg-[#E7F7F8] px-4 py-3 text-sm text-[#0B4652]"
+                role="status"
               >
-                Save to history
-              </button>
-            </p>
-          ) : null}
-
-          {showOnboardingPrompt ? (
-            <p
-              className="no-print mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[#E2E8F0] bg-white px-4 py-3 text-sm text-[#0F172A]"
-              role="status"
-            >
-              <span>
-                Add a logo and confirm your business details when you like.
-              </span>
-              <span className="flex gap-2">
-                <Link
-                  href={routes.onboarding}
-                  className="font-semibold text-[#0B7480] underline-offset-2 hover:underline"
-                >
-                  Finish setup
-                </Link>
+                Your draft is back.{" "}
                 <button
                   type="button"
-                  className="text-[#475569] underline-offset-2 hover:underline"
-                  onClick={() => setShowOnboardingPrompt(false)}
+                  className="font-semibold underline-offset-2 hover:underline"
+                  onClick={() => void persist("manual")}
                 >
-                  Dismiss
+                  Save to history
                 </button>
-              </span>
-            </p>
-          ) : null}
+              </p>
+            ) : null}
 
-          <div className="builder-stack">
-            <div className="builder-stack-layer" aria-hidden />
-            <div className="builder-stack-sheet">
-              <InvoiceSheetScroller>
-                <EditableInvoiceCard
-                  invoice={invoice}
-                  dispatch={dispatch}
-                  onLogoFile={setLogoFromFile}
-                  currencySelect={currencySelect}
-                  clientPicker={clientPicker}
-                  servicePicker={servicePicker}
-                  stampRepositioning={stampRepositioning}
-                  onStampChange={(stamp) => handleStampChange(stamp)}
-                  onExitStampReposition={() => setStampRepositioning(false)}
-                  stampAnimate={stampAnimate}
-                />
-              </InvoiceSheetScroller>
+            {showOnboardingPrompt ? (
+              <p
+                className="no-print mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[#E2E8F0] bg-white px-4 py-3 text-sm text-[#0F172A]"
+                role="status"
+              >
+                <span>
+                  Add a logo and confirm your business details when you like.
+                </span>
+                <span className="flex gap-2">
+                  <Link
+                    href={routes.onboarding}
+                    className="font-semibold text-[#0B7480] underline-offset-2 hover:underline"
+                  >
+                    Finish setup
+                  </Link>
+                  <button
+                    type="button"
+                    className="text-[#475569] underline-offset-2 hover:underline"
+                    onClick={() => setShowOnboardingPrompt(false)}
+                  >
+                    Dismiss
+                  </button>
+                </span>
+              </p>
+            ) : null}
+
+            <div className="builder-stack">
+              <div className="builder-stack-layer" aria-hidden />
+              <div className="builder-stack-sheet">
+                <InvoiceSheetScroller>
+                  <EditableInvoiceCard
+                    invoice={invoice}
+                    dispatch={dispatch}
+                    onLogoFile={setLogoFromFile}
+                    currencySelect={currencySelect}
+                    clientPicker={clientPicker}
+                    servicePicker={servicePicker}
+                    stampRepositioning={stampRepositioning}
+                    onStampChange={(stamp) => handleStampChange(stamp)}
+                    onExitStampReposition={() => setStampRepositioning(false)}
+                    stampAnimate={stampAnimate}
+                  />
+                </InvoiceSheetScroller>
+              </div>
             </div>
+          </div>
+
+          <div className="builder-workspace-panel">
+            <InvoiceOptionsPanel {...panelProps} />
           </div>
         </div>
 
-        <div className="builder-workspace-panel">
-          <InvoiceOptionsPanel {...panelProps} />
-        </div>
-      </div>
-
-      {belowSheet}
+        {belowSheet}
+      </main>
 
       <div className="builder-mobile-bar no-print">
         <button

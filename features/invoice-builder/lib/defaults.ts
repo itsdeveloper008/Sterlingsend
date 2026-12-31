@@ -69,8 +69,13 @@ export function createLandingDemoInvoice(): BuilderInvoice {
   return createDefaultBuilderInvoice();
 }
 
-export function createEmptyBuilderLineItem() {
-  return createEmptyFormLineItem(siteConfig.defaultVatRate);
+/**
+ * A new line copies the VAT rate of the line above, so a business that is
+ * not VAT registered never gets 20% added by itself. Without one it is 0%,
+ * like the first line.
+ */
+export function createEmptyBuilderLineItem(previousVatRate = 0) {
+  return createEmptyFormLineItem(previousVatRate);
 }
 
 export function hasPaymentDetails(payment: BuilderInvoice["payment"]) {

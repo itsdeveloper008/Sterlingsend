@@ -48,7 +48,10 @@ function reducer(state: BuilderInvoice, action: BuilderInvoiceAction): BuilderIn
         ),
       };
     case "addItem": {
-      const next = { ...createEmptyBuilderLineItem(), ...action.item };
+      const next = {
+        ...createEmptyBuilderLineItem(state.items.at(-1)?.vatRate ?? 0),
+        ...action.item,
+      };
       const only = state.items.length === 1 ? state.items[0] : null;
       // Picking a saved service into a blank sheet fills the untouched first row.
       if (action.item && only && !only.description.trim() && !only.unitPrice) {

@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Calendar, Plus, Trash2, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -33,10 +28,7 @@ import { cn } from "@/lib/utils";
 import type { CSSProperties } from "react";
 import { InvoiceStampOverlay } from "@/features/invoice-builder/components/invoice-stamp-overlay";
 import type { InvoiceStamp } from "@/features/invoice-builder/lib/stamps";
-import {
-  computeAccentVars,
-  DEFAULT_ACCENT_HEX,
-} from "@/lib/invoice-accent";
+import { computeAccentVars, DEFAULT_ACCENT_HEX } from "@/lib/invoice-accent";
 import {
   INVOICE_LIMITS,
   sanitizeAlphanumeric,
@@ -101,10 +93,7 @@ function parseMoneyDraft(raw: string): number {
   return Math.min(MONEY_MAX, Math.round(n * 100) / 100);
 }
 
-function measureTextWidth(
-  text: string,
-  font: string,
-): number {
+function measureTextWidth(text: string, font: string): number {
   if (typeof document === "undefined") return 0;
   const canvas =
     (measureTextWidth as unknown as { _c?: HTMLCanvasElement })._c ??
@@ -212,7 +201,12 @@ function LineItemPlainNumberInput({
       value={Number.isFinite(value) ? value : 0}
       onKeyDown={(event) => {
         // No minus or exponent: "-5" used to turn into "05".
-        if (event.key === "-" || event.key === "+" || event.key === "e" || event.key === "E") {
+        if (
+          event.key === "-" ||
+          event.key === "+" ||
+          event.key === "e" ||
+          event.key === "E"
+        ) {
           event.preventDefault();
           if (event.key === "-") {
             toast.info("Negative numbers are not allowed here", {
@@ -233,7 +227,8 @@ function LineItemPlainNumberInput({
       }}
       onBlur={(event) => {
         const shown = Number.isFinite(value) ? String(value) : "0";
-        if (event.currentTarget.value !== shown) event.currentTarget.value = shown;
+        if (event.currentTarget.value !== shown)
+          event.currentTarget.value = shown;
       }}
       aria-label={ariaLabel}
     />
@@ -261,7 +256,8 @@ function LineTotalCell({ text }: { text: string }) {
 function formatTotalAmountText(amount: number, currency: string): string {
   const digits = formatMoneyDisplay(amount);
   const symbol = getCurrencySymbol(currency);
-  const hasGlyph = Boolean(symbol) && symbol !== currency && !/^[A-Z]{3}$/.test(symbol);
+  const hasGlyph =
+    Boolean(symbol) && symbol !== currency && !/^[A-Z]{3}$/.test(symbol);
   if (hasGlyph) return `${symbol}${digits}`;
   return `${currency}\u00A0${digits}`;
 }
@@ -368,7 +364,9 @@ export function EditableInvoiceCard({
 
   const customDays = daysBetweenIsoDates(invoice.issueDate, invoice.dueDate);
   const customTermsLabel =
-    invoice.paymentTermsDays === "custom" && customDays != null && customDays > 0
+    invoice.paymentTermsDays === "custom" &&
+    customDays != null &&
+    customDays > 0
       ? `${customDays} days`
       : "Custom";
 
@@ -624,27 +622,36 @@ export function EditableInvoiceCard({
               />
             </div>
             <FieldIssue id="builder-warn-vat" message={vatWarning} />
-            <input
+            {/* Labelled like the VAT number, so the PDF reads
+                "Company no. 12345678", not a bare number. */}
+            <div
               className={cn(
-                "builder-field builder-field--muted text-right mt-0.5",
+                "builder-vat-row mt-0.5 flex items-baseline justify-end gap-1.5 text-sm",
                 !companyFilled && "builder-empty-print",
               )}
-              maxLength={INVOICE_LIMITS.companyNumber}
-              value={invoice.business.companyNumber}
-              onChange={(event) =>
-                dispatch({
-                  type: "patchBusiness",
-                  patch: {
-                    companyNumber: sanitizeAlphanumeric(
-                      event.target.value,
-                      INVOICE_LIMITS.companyNumber,
-                    ),
-                  },
-                })
-              }
-              placeholder="Company no. (optional)"
-              aria-label="Company number"
-            />
+            >
+              <span className="builder-vat-label shrink-0 font-medium not-italic">
+                Company no.
+              </span>
+              <input
+                className="builder-field builder-field--muted w-auto min-w-[8rem] text-right"
+                maxLength={INVOICE_LIMITS.companyNumber}
+                value={invoice.business.companyNumber}
+                onChange={(event) =>
+                  dispatch({
+                    type: "patchBusiness",
+                    patch: {
+                      companyNumber: sanitizeAlphanumeric(
+                        event.target.value,
+                        INVOICE_LIMITS.companyNumber,
+                      ),
+                    },
+                  })
+                }
+                placeholder="Optional"
+                aria-label="Company number"
+              />
+            </div>
           </div>
         </header>
 
@@ -990,7 +997,10 @@ export function EditableInvoiceCard({
             <dd className="builder-total-row-value">
               <FitAmount
                 className="builder-total-value tabular-nums text-[#0F172A]"
-                text={formatInvoiceCurrency(breakdown.subtotal, invoice.currency)}
+                text={formatInvoiceCurrency(
+                  breakdown.subtotal,
+                  invoice.currency,
+                )}
                 sizes={[15, 14, 13, 12]}
               />
             </dd>
@@ -1019,23 +1029,26 @@ export function EditableInvoiceCard({
               </dd>
             </div>
           ))}
+          {/* dt/dd like the rows above, so screen readers get a valid list. */}
           <div className="builder-total-final">
-            <div className="builder-total-final-row1">
+            <dt className="builder-total-final-row1">
               <span className="builder-total-due-label">Total due</span>
               <div className="builder-currency-compact">
                 <span className="builder-currency-compact-code" aria-hidden>
                   {invoice.currency}
                 </span>
                 {currencySelect}
-                <span className="builder-currency-print">{invoice.currency}</span>
+                <span className="builder-currency-print">
+                  {invoice.currency}
+                </span>
               </div>
-            </div>
-            <div className="builder-total-final-row2">
+            </dt>
+            <dd className="builder-total-final-row2">
               <FitAmount
                 className="builder-total-final-amount tabular-nums"
                 text={formatTotalAmountText(totals.total, invoice.currency)}
               />
-            </div>
+            </dd>
           </div>
         </dl>
 

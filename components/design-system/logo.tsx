@@ -33,7 +33,8 @@ export function Logo({
       {showMark ? (
         <Image
           src={siteConfig.logo}
-          alt={siteConfig.logoAlt}
+          // With the wordmark beside it, the name would be read twice.
+          alt={showWordmark ? "" : siteConfig.logoAlt}
           width={size}
           height={size}
           className={cn(
