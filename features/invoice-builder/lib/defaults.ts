@@ -7,6 +7,8 @@ import {
 import {
   BUILDER_INVOICE_VERSION,
   type BuilderInvoice,
+  type PaymentTermsChoice,
+  type PaymentTermsDays,
 } from "@/features/invoice-builder/types";
 import { DEFAULT_INVOICE_TEMPLATE_ID } from "@/pdf/templates/catalog";
 
@@ -54,7 +56,7 @@ export function createDefaultBuilderInvoice(): BuilderInvoice {
         ...createEmptyFormLineItem(0, DEFAULT_FORM_LINE_ITEM_ID),
         description: "",
         quantity: 1,
-        unitPrice: 100,
+        unitPrice: 0,
         vatRate: 0,
         discountRate: 0,
       },
@@ -81,7 +83,7 @@ export function hasPaymentDetails(payment: BuilderInvoice["payment"]) {
 }
 
 export const PAYMENT_TERMS_OPTIONS: {
-  days: BuilderInvoice["paymentTermsDays"];
+  days: PaymentTermsDays;
   label: string;
 }[] = [
   { days: 0, label: "Due on receipt" },
@@ -97,4 +99,22 @@ export function addDaysToIsoDate(isoDate: string, days: number): string {
   if (Number.isNaN(d.getTime())) return isoDate;
   d.setDate(d.getDate() + days);
   return d.toISOString().slice(0, 10);
+}
+
+/** Whole days from one ISO date to another. */
+export function daysBetweenIsoDates(from: string, to: string): number | null {
+  const a = new Date(`${from}T12:00:00`).getTime();
+  const b = new Date(`${to}T12:00:00`).getTime();
+  if (Number.isNaN(a) || Number.isNaN(b)) return null;
+  return Math.round((b - a) / 86_400_000);
+}
+
+/** The preset that matches these dates, or "custom". */
+export function paymentTermsForDates(
+  issueDate: string,
+  dueDate: string,
+): PaymentTermsChoice {
+  const days = daysBetweenIsoDates(issueDate, dueDate);
+  const preset = PAYMENT_TERMS_OPTIONS.find((opt) => opt.days === days);
+  return preset ? preset.days : "custom";
 }

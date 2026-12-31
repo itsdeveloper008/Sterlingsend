@@ -23,3 +23,63 @@ export function acceptHint(tool: PdfTool) {
   if (tool.accept === "pdf-or-image") return "PDF, JPG, or PNG";
   return "PDF";
 }
+
+function startsWith(bytes: Uint8Array, sig: number[], at = 0) {
+  return sig.every((b, i) => bytes[at + i] === b);
+}
+
+function looksLikePdf(head: Uint8Array) {
+  // "%PDF-" may sit after a little junk, so look in the first 1 KB.
+  return new TextDecoder("latin1").decode(head).includes("%PDF-");
+}
+
+function looksLikeImage(head: Uint8Array) {
+  return (
+    startsWith(head, [0x89, 0x50, 0x4e, 0x47]) || // PNG
+    startsWith(head, [0xff, 0xd8, 0xff]) // JPEG
+  );
+}
+
+/**
+ * Checks a picked file really is the kind the tool takes, by its first
+ * bytes rather than its name. Returns a message to show, or null if fine.
+ */
+export async function checkFileForTool(
+  file: File,
+  tool: PdfTool,
+): Promise<string | null> {
+  if (file.size === 0) return `${file.name} is empty.`;
+  if (tool.accept === "html") return null;
+  const head = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
+  if (tool.accept === "pdf" && !looksLikePdf(head)) {
+    return `${file.name} is not a valid PDF.`;
+  }
+  if (tool.accept === "image" && !looksLikeImage(head)) {
+    return `${file.name} is not a JPG or PNG image.`;
+  }
+  if (
+    tool.accept === "pdf-or-image" &&
+    !looksLikePdf(head) &&
+    !looksLikeImage(head)
+  ) {
+    return `${file.name} is not a PDF, JPG or PNG file.`;
+  }
+  if (tool.accept === "word" && !startsWith(head, [0x50, 0x4b])) {
+    return `${file.name} is not a Word (.docx) file.`;
+  }
+  return null;
+}
+
+/** Plain words for errors that would otherwise show code-level text. */
+export function friendlyToolError(error: unknown): string {
+  if (!(error instanceof Error)) return "Could not process the file.";
+  if (
+    error instanceof TypeError ||
+    /cannot read properties|undefined|null|invalid object|failed to parse|no pdf header/i.test(
+      error.message,
+    )
+  ) {
+    return "This PDF looks damaged and could not be read. Try another copy of the file.";
+  }
+  return error.message;
+}

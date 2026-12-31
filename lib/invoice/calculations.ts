@@ -18,7 +18,8 @@ export function calculateLineItem(
     | Omit<InvoiceItem, "lineSubtotal" | "lineVat" | "lineDiscount" | "lineTotal">,
 ): InvoiceItem {
   const quantity = Number(item.quantity) || 0;
-  const unitPrice = Number(item.unitPrice) || 0;
+  // Money is held to whole pence so the price shown matches the maths.
+  const unitPrice = roundMoney(Number(item.unitPrice) || 0);
   const vatRate = Number(item.vatRate) || 0;
   const discountValue = Math.max(Number(item.discountRate) || 0, 0);
   const discountType = resolveDiscountType(item.discountType);
@@ -56,6 +57,49 @@ export function calculateInvoiceTotals(items: InvoiceItem[]): InvoiceTotals {
     vatTotal: roundMoney(vatTotal),
     discountTotal: roundMoney(discountTotal),
     total: roundMoney(subtotal + vatTotal),
+  };
+}
+
+export type VatRateLine = { rate: number; amount: number };
+
+export type InvoiceTotalsBreakdown = {
+  /** Sum of quantity × price, before any discount. */
+  subtotal: number;
+  /** Subtotal minus the net figure, so the shown lines always add up. */
+  discount: number;
+  /** One line per VAT rate in use (a single 0% line when none apply). */
+  vatLines: VatRateLine[];
+  vatTotal: number;
+  total: number;
+};
+
+/** Figures for the totals block: subtotal, discount, VAT per rate, total. */
+export function getTotalsBreakdown(items: InvoiceItem[]): InvoiceTotalsBreakdown {
+  const totals = calculateInvoiceTotals(items);
+  const gross = roundMoney(
+    items.reduce(
+      (sum, item) => sum + (Number(item.quantity) || 0) * (Number(item.unitPrice) || 0),
+      0,
+    ),
+  );
+  const subtotal = Math.max(gross, totals.subtotal);
+
+  const byRate = new Map<number, number>();
+  for (const item of items) {
+    const rate = Number(item.vatRate) || 0;
+    if (rate <= 0) continue;
+    byRate.set(rate, (byRate.get(rate) ?? 0) + item.lineVat);
+  }
+  const vatLines = [...byRate.entries()]
+    .sort((a, b) => b[0] - a[0])
+    .map(([rate, amount]) => ({ rate, amount: roundMoney(amount) }));
+
+  return {
+    subtotal,
+    discount: roundMoney(subtotal - totals.subtotal),
+    vatLines: vatLines.length > 0 ? vatLines : [{ rate: 0, amount: 0 }],
+    vatTotal: totals.vatTotal,
+    total: totals.total,
   };
 }
 

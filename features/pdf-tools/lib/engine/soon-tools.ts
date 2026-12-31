@@ -64,8 +64,12 @@ async function translateChunks(texts: string[], targetLang: string) {
     const translated: string[] = [];
     for (const chunk of chunks) {
       try {
-        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=en|${encodeURIComponent(lang)}`;
-        const res = await fetch(url);
+        // Text goes in a POST body, not the web address, so it is not kept
+        // in server and network logs that record URLs.
+        const res = await fetch("https://api.mymemory.translated.net/get", {
+          method: "POST",
+          body: new URLSearchParams({ q: chunk, langpair: `en|${lang}` }),
+        });
         if (!res.ok) throw new Error("translate failed");
         const data = (await res.json()) as {
           responseData?: { translatedText?: string };
@@ -704,11 +708,12 @@ export async function signPdf(file: File, options: ToolOptions): Promise<Process
     ignoreEncryption: true,
   });
   const pages = doc.getPages();
-  const pageIndex = Math.min(
-    Math.max((options.signPage ?? pages.length) - 1, 0),
-    pages.length - 1,
-  );
-  const page = pages[pageIndex];
+  const pageNumber = options.signPage ?? pages.length;
+  // Say so instead of quietly signing a different page.
+  if (!Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > pages.length) {
+    throw new Error(`Page ${pageNumber} is out of range (1-${pages.length}).`);
+  }
+  const page = pages[pageNumber - 1];
   const { width } = page.getSize();
 
   const res = await fetch(signatureDataUrl);

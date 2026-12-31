@@ -13,6 +13,7 @@ export type {
   InvoiceFormValues,
   InvoiceFormLineItem,
   InvoiceListResult,
+  InvoiceSheetDetails,
 } from "./invoice";
 export { INVOICE_STATUSES } from "./invoice";
 export type { Payment, CreatePaymentInput, PaymentStatus } from "./payment";

@@ -5,7 +5,6 @@ import { EditableInvoiceCard } from "@/features/invoice-builder/components/edita
 import { pdfDocumentToBuilder } from "@/pdf/utils/pdf-document-to-builder";
 import type { InvoicePdfDocument } from "@/pdf/types";
 import type { BuilderInvoiceAction } from "@/features/invoice-builder/types";
-import { downloadInvoicePdf } from "@/pdf/utils/download";
 import { printInvoicePdf } from "@/pdf/utils/print";
 import "@/features/invoice-builder/styles/invoice-builder.css";
 
@@ -106,6 +105,8 @@ export async function downloadSheetPreviewPdf(
     await new Promise<void>((resolve) => {
       requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
     });
+    // Loaded on demand: html2canvas + jsPDF are large.
+    const { downloadInvoicePdf } = await import("@/pdf/utils/download");
     return await downloadInvoicePdf(card, invoiceNumber);
   } finally {
     document.body.classList.remove("builder-pdf-export");

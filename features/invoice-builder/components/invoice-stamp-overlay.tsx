@@ -146,10 +146,23 @@ export function createStamp(
   type: InvoiceStamp["type"],
   size: InvoiceStampSize = "M",
 ): InvoiceStamp {
-  return {
-    type,
-    size,
-    x: DEFAULT_STAMP_POSITION.x,
-    y: DEFAULT_STAMP_POSITION.y,
-  };
+  return { type, size, ...emptySpotForStamp() };
+}
+
+/**
+ * Where a new stamp covers nothing: the blank space left of the totals.
+ * Measured from the sheet, since that space moves as items are added.
+ */
+function emptySpotForStamp(): { x: number; y: number } {
+  if (typeof document === "undefined") return { ...DEFAULT_STAMP_POSITION };
+  const card = document.querySelector<HTMLElement>(
+    ".builder-stack-sheet [data-invoice-builder-card]",
+  );
+  const totals = card?.querySelector<HTMLElement>(".builder-totals");
+  if (!card || !totals) return { ...DEFAULT_STAMP_POSITION };
+  const cardRect = card.getBoundingClientRect();
+  const totalsRect = totals.getBoundingClientRect();
+  if (!cardRect.height) return { ...DEFAULT_STAMP_POSITION };
+  const y = ((totalsRect.top - cardRect.top) / cardRect.height) * 100;
+  return { x: 7, y: Math.round(Math.min(Math.max(y, 0), 90) * 10) / 10 };
 }

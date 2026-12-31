@@ -27,15 +27,20 @@ import {
   PDF_TOOLS,
   type ToolCategory,
 } from "@/features/pdf-tools/catalog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+
+// Signed-in only; the placeholder is the same avatar until the menu loads.
+const AccountMenu = dynamic(
+  () =>
+    import("@/components/shell/account-menu").then((m) => ({
+      default: m.AccountMenu,
+    })),
+  {
+    ssr: false,
+    loading: () => (
+      <span className="ss-nav-avatar clay-teal" aria-hidden />
+    ),
+  },
+);
 
 const MobileNavSheet = dynamic(
   () =>
@@ -339,56 +344,13 @@ export function SiteHeader({
 
           <div className="hidden min-[900px]:flex items-center gap-2">
             {!loading && user ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  openOnHover
-                  delay={60}
-                  closeDelay={200}
-                  className="ss-nav-avatar clay-teal"
-                  aria-label="Account menu"
-                >
-                  {initials(user.displayName, user.email)}
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="end"
-                  className="glass-strong w-56 border-[var(--glass-border)]"
-                >
-                  <DropdownMenuGroup>
-                    <DropdownMenuLabel className="font-normal">
-                      <p className="text-sm font-semibold text-[#0F172A]">
-                        {user.displayName || "Account"}
-                      </p>
-                      {user.email ? (
-                        <p className="truncate text-xs text-[#64748B]">
-                          {user.email}
-                        </p>
-                      ) : null}
-                    </DropdownMenuLabel>
-                  </DropdownMenuGroup>
-                  <DropdownMenuSeparator />
-                  {adminLink ? (
-                    <DropdownMenuItem
-                      className="cursor-pointer font-semibold text-[var(--brand-700)]"
-                      onClick={() => {
-                        window.location.href = adminLink;
-                      }}
-                    >
-                      Admin panel
-                    </DropdownMenuItem>
-                  ) : null}
-                  <DropdownMenuItem
-                    className="cursor-pointer"
-                    onClick={() => {
-                      window.location.href = routes.account;
-                    }}
-                  >
-                    Account
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => void signOut()}>
-                    Log out
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <AccountMenu
+                initials={initials(user.displayName, user.email)}
+                name={user.displayName}
+                email={user.email}
+                adminLink={adminLink ?? null}
+                onSignOut={() => void signOut()}
+              />
             ) : (
               <>
                 <ButtonLink

@@ -26,6 +26,9 @@ export type BuilderBusiness = {
 /** Days from issue date; 0 = due on receipt. */
 export type PaymentTermsDays = 0 | 7 | 14 | 30 | 60;
 
+/** A preset, or "custom" when the due date was picked by hand. */
+export type PaymentTermsChoice = PaymentTermsDays | "custom";
+
 export type BuilderCustomer = {
   name: string;
   address: string;
@@ -40,8 +43,11 @@ export type BuilderInvoice = {
   reference: string;
   issueDate: string;
   dueDate: string;
-  /** Payment terms preset; changing it updates dueDate from issueDate. */
-  paymentTermsDays: PaymentTermsDays;
+  /**
+   * Payment terms preset; changing it (or the issue date) updates dueDate.
+   * "custom" keeps a hand-picked due date.
+   */
+  paymentTermsDays: PaymentTermsChoice;
   currency: CurrencyCode;
   notes: string;
   /** Optional terms & conditions text. */

@@ -57,9 +57,13 @@ import {
 } from "@/actions/saved-service.actions";
 import type { ClientSummary } from "@/features/clients/lib/clients";
 import { formatInvoiceCurrency } from "@/features/invoices/lib/format";
-import { createDefaultBuilderInvoice } from "@/features/invoice-builder/lib/defaults";
+import {
+  createDefaultBuilderInvoice,
+  paymentTermsForDates,
+} from "@/features/invoice-builder/lib/defaults";
 import {
   firstBuilderError,
+  getBuilderExportIssues,
   getBuilderFieldErrors,
 } from "@/features/invoice-builder/lib/validation";
 import type { InvoiceStamp } from "@/features/invoice-builder/lib/stamps";
@@ -91,10 +95,16 @@ function serializedToBuilder(doc: SerializedInvoice) {
     ...base,
     ...patch,
     customer: patch.customer ?? base.customer,
+    business: { ...base.business, ...patch.business },
+    payment: { ...base.payment, ...patch.payment },
     items: patch.items ?? base.items,
     templateId: patch.templateId ?? base.templateId,
     accent: patch.accent ?? base.accent,
     stamp: patch.stamp,
+    paymentTermsDays: paymentTermsForDates(
+      patch.issueDate ?? base.issueDate,
+      patch.dueDate ?? base.dueDate,
+    ),
   };
 }
 
@@ -110,8 +120,13 @@ export function InvoiceBuilderPage({
 }) {
   const { user, loading: authLoading } = useAuth();
   const skipClearOnMount = Boolean(initialInvoice);
+  const [savedId, setSavedId] = useState<string | null>(
+    initialInvoice?.id ?? editId,
+  );
+  // Once saved to History the server copy is the draft: keeping a browser
+  // copy too brought the invoice back on reload and saved it a second time.
   const { invoice, hydrated, dirty, dispatch, setLogoFromFile, resetInvoice } =
-    useInvoiceBuilder({ skipClearOnMount });
+    useInvoiceBuilder({ skipClearOnMount, persistGuestDraft: !savedId });
   const [busy, setBusy] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [downloadConfirm, setDownloadConfirm] = useState(false);
@@ -119,9 +134,6 @@ export function InvoiceBuilderPage({
   const [shareOpen, setShareOpen] = useState(false);
   const [shareFile, setShareFile] = useState<File | null>(null);
   const [isRail, setIsRail] = useState(false);
-  const [savedId, setSavedId] = useState<string | null>(
-    initialInvoice?.id ?? editId,
-  );
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [showOnboardingPrompt, setShowOnboardingPrompt] = useState(false);
   const [showRestoredBanner, setShowRestoredBanner] = useState(false);
@@ -174,6 +186,14 @@ export function InvoiceBuilderPage({
         return false;
       }
       setSavedId(result.data.id);
+      // A reload now reopens this saved invoice instead of a new copy.
+      if (!new URLSearchParams(window.location.search).get("edit")) {
+        window.history.replaceState(
+          null,
+          "",
+          `${routes.createInvoice}?edit=${encodeURIComponent(result.data.id)}`,
+        );
+      }
       // Only patch a changed number: every patch counts as an edit and would
       // schedule another autosave, looping forever.
       if (result.data.invoiceNumber !== invoiceRef.current.invoiceNumber) {
@@ -218,12 +238,16 @@ export function InvoiceBuilderPage({
   }, [authLoading, user, initialInvoice, resetInvoice]);
 
   useEffect(() => {
-    if (authLoading || !user || editId || savedId || initialInvoice) return;
+    if (authLoading || !user) return;
+    // Reopened invoices only borrow Account details for empty fields (older
+    // invoices did not keep the sender); new ones also get a number.
+    const reopened = Boolean(initialInvoice);
+    if (!reopened && (editId || savedId)) return;
     let cancelled = false;
     void (async () => {
       const result = await suggestNextInvoiceNumberAction();
       if (cancelled || !result.success) return;
-      if (invoiceRef.current.invoiceNumber === "INV-001") {
+      if (!reopened && invoiceRef.current.invoiceNumber === "INV-001") {
         dispatch({
           type: "patch",
           patch: { invoiceNumber: result.invoiceNumber },
@@ -236,6 +260,15 @@ export function InvoiceBuilderPage({
       const pick = (typed: string, saved: string) => typed.trim() || saved;
       const paymentEmpty = !Object.values(current.payment).some((v) => v.trim());
       const savedPayment = Object.values(defaults.payment).some((v) => v.trim());
+      const senderEmpty = !Object.values(current.business).some((v) => v.trim());
+      // A reopened invoice that kept its sender is left exactly as saved.
+      if (reopened && !senderEmpty) {
+        // Logos live on the Account, not on each invoice.
+        if (!current.logoDataUrl && defaults.logoUrl) {
+          dispatch({ type: "patch", patch: { logoDataUrl: defaults.logoUrl } });
+        }
+        return;
+      }
       dispatch({
         type: "patch",
         patch: {
@@ -344,7 +377,19 @@ export function InvoiceBuilderPage({
     );
   }
 
+  /** Blocks export of an empty or invalid invoice and says what to fix. */
+  function readyToExport() {
+    const issues = getBuilderExportIssues(invoiceRef.current);
+    if (issues.length === 0) return true;
+    toast.error("Finish the invoice first", {
+      id: "builder-export-issues",
+      description: `Add ${issues.join(", ")}.`,
+    });
+    return false;
+  }
+
   async function handleDownloadPdf() {
+    if (!readyToExport()) return;
     try {
       setBusy(true);
       if (isLoggedIn) {
@@ -364,6 +409,7 @@ export function InvoiceBuilderPage({
 
   async function handleShare() {
     setOptionsOpen(false);
+    if (!readyToExport()) return;
     setShareFile(null);
     setShareOpen(true);
     try {
@@ -382,6 +428,7 @@ export function InvoiceBuilderPage({
   }
 
   async function handlePrint() {
+    if (!readyToExport()) return;
     if (isLoggedIn) {
       await persist("print");
     }

@@ -152,6 +152,17 @@ export function SignupForm() {
         >
           {loading ? "Creating account..." : "Create account"}
         </Button>
+        <p className="text-center text-xs text-muted-foreground">
+          By creating an account you agree to our{" "}
+          <Link href={routes.terms} className="ss-link-underline font-medium text-foreground">
+            Terms of Service
+          </Link>{" "}
+          and{" "}
+          <Link href={routes.privacy} className="ss-link-underline font-medium text-foreground">
+            Privacy Policy
+          </Link>
+          .
+        </p>
       </form>
 
       <div className="relative">

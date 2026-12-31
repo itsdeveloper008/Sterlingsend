@@ -348,6 +348,48 @@
     min-width: var(--sheet-width);
     zoom: var(--sheet-zoom);
   }
+
+  /* Zoomed in to edit: full size, scrolling sideways inside this box. */
+  .invoice-sheet-scroller[data-zoomed],
+  .builder-stack-sheet .invoice-sheet-scroller[data-zoomed] {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .invoice-sheet-scroller[data-zoomed] .invoice-sheet-scroller-inner,
+  .builder-stack-sheet .invoice-sheet-scroller[data-zoomed] .invoice-sheet-scroller-inner {
+    width: var(--sheet-width);
+    min-width: var(--sheet-width);
+    /* 15px sheet text → 16px, the size phones keep without auto-zooming. */
+    zoom: 1.0667;
+  }
+}
+
+.invoice-sheet-hint {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: #475569;
+}
+
+.invoice-sheet-done {
+  position: fixed;
+  right: 16px;
+  bottom: calc(88px + env(safe-area-inset-bottom));
+  z-index: 46;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #0b7480;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgb(15 23 42 / 0.22);
 }
 
 .builder-card {

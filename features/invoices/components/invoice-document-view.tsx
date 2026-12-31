@@ -11,12 +11,12 @@ import {
 } from "@/features/invoices/lib/format";
 import {
   formatPaymentTermsLabel,
-  getDisplayVatRate,
   getInvoiceStampLabel,
   getInvoiceStampTone,
   hasBankDetails,
 } from "@/features/invoices/lib/invoice-document-utils";
 import { cn } from "@/lib/utils";
+import { getTotalsBreakdown } from "@/lib/invoice/calculations";
 import "@/features/invoices/styles/invoice-document.css";
 
 export type InvoiceDocumentViewData = {
@@ -92,7 +92,7 @@ export function InvoiceDocumentView({
   showPoweredBy?: boolean;
 }) {
   const formattedTotals = formatTotalsSummary(data.totals, data.currency);
-  const vatRate = getDisplayVatRate(data.items);
+  const breakdown = getTotalsBreakdown(data.items);
   const paymentTerms = formatPaymentTermsLabel(data.issueDate, data.dueDate);
   const stampLabel = getInvoiceStampLabel(data.status);
   const stampTone = getInvoiceStampTone(data.status);
@@ -255,7 +255,9 @@ export function InvoiceDocumentView({
                   ) : null}
                   {showDiscountColumn ? (
                     <td className="invoice-doc-num tabular-nums">
-                      {item.discountRate}%
+                      {item.discountType === "fixed"
+                        ? formatInvoiceCurrency(item.discountRate, data.currency)
+                        : `${item.discountRate}%`}
                     </td>
                   ) : null}
                   <td className="invoice-doc-num tabular-nums font-medium">
@@ -270,25 +272,27 @@ export function InvoiceDocumentView({
             <div className="invoice-doc-total-row">
               <dt className="text-[#64748B]">Subtotal</dt>
               <dd className="tabular-nums text-[#0F172A]">
-                {formattedTotals.subtotal}
+                {formatInvoiceCurrency(breakdown.subtotal, data.currency)}
               </dd>
             </div>
-            {data.totals.discountTotal > 0 ? (
+            {breakdown.discount > 0 ? (
               <div className="invoice-doc-total-row">
                 <dt className="text-[#64748B]">Discount</dt>
                 <dd className="tabular-nums text-[#0F172A]">
-                  -{formatInvoiceCurrency(data.totals.discountTotal, data.currency)}
+                  -{formatInvoiceCurrency(breakdown.discount, data.currency)}
                 </dd>
               </div>
             ) : null}
-            {data.totals.vatTotal > 0 ? (
-              <div className="invoice-doc-total-row">
-                <dt className="text-[#64748B]">VAT ({vatRate}%)</dt>
-                <dd className="tabular-nums text-[#0F172A]">
-                  {formattedTotals.vatTotal}
-                </dd>
-              </div>
-            ) : null}
+            {data.totals.vatTotal > 0
+              ? breakdown.vatLines.map((line) => (
+                  <div key={line.rate} className="invoice-doc-total-row">
+                    <dt className="text-[#64748B]">VAT ({line.rate}%)</dt>
+                    <dd className="tabular-nums text-[#0F172A]">
+                      {formatInvoiceCurrency(line.amount, data.currency)}
+                    </dd>
+                  </div>
+                ))
+              : null}
             <div className="invoice-doc-total-row invoice-doc-total-final">
               <dt>{amountDueLabel}</dt>
               <dd className="tabular-nums">{formattedTotals.total}</dd>

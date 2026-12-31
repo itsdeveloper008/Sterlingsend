@@ -138,6 +138,26 @@ export const builderSavePayloadSchema = z
     templateId: z.string().max(80),
     accent: hexColorSchema.optional(),
     stamp: stampSchema.optional(),
+    sheet: z
+      .object({
+        reference: z.string().max(INVOICE_LIMITS.reference),
+        terms: z.string().max(INVOICE_LIMITS.terms),
+        sender: z.object({
+          name: z.string().max(INVOICE_LIMITS.name),
+          address: z.string().max(INVOICE_LIMITS.address),
+          email: z.string().max(INVOICE_LIMITS.email),
+          phone: z.string().max(INVOICE_LIMITS.phone),
+          vatNumber: z.string().max(INVOICE_LIMITS.vatNumber),
+          companyNumber: z.string().max(INVOICE_LIMITS.companyNumber),
+        }),
+        payment: z.object({
+          accountHolder: z.string().max(INVOICE_LIMITS.accountHolder),
+          bankName: z.string().max(INVOICE_LIMITS.bankName),
+          accountIban: z.string().max(INVOICE_LIMITS.accountIban),
+          sortSwift: z.string().max(INVOICE_LIMITS.sortSwift + 2),
+        }),
+      })
+      .optional(),
     fromBusinessName: z
       .string()
       .max(

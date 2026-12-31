@@ -1,6 +1,5 @@
 "use client";
 
-import { downloadInvoicePdf } from "@/pdf/utils/download";
 import { getInvoicePdfFilename } from "@/pdf/utils/filename";
 import type { BuilderInvoice } from "@/features/invoice-builder/types";
 
@@ -23,6 +22,9 @@ async function captureBuilderSheet(invoice: BuilderInvoice, save: boolean) {
     await new Promise<void>((resolve) => {
       requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
     });
+    // html2canvas + jsPDF are large, so they load on first Download/Share
+    // instead of with the page.
+    const { downloadInvoicePdf } = await import("@/pdf/utils/download");
     return await downloadInvoicePdf(card, invoice.invoiceNumber || "invoice", {
       save,
     });

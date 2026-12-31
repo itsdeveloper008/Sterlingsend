@@ -20,7 +20,12 @@ import {
   downloadBytes,
   formatFileSize,
 } from "@/features/pdf-tools/lib/download";
-import { acceptAttr, acceptHint } from "@/features/pdf-tools/lib/accept";
+import {
+  acceptAttr,
+  acceptHint,
+  checkFileForTool,
+  friendlyToolError,
+} from "@/features/pdf-tools/lib/accept";
 import type {
   ProcessResult,
   ToolOptions,
@@ -230,9 +235,17 @@ export function ToolWorkspace({
   );
 
   const onFiles = useCallback(
-    (list: FileList | File[] | null) => {
+    async (list: FileList | File[] | null) => {
       if (!list || ("length" in list && !list.length)) return;
-      const next = Array.from(list);
+      const picked = Array.from(list);
+      const problems = await Promise.all(
+        picked.map((file) => checkFileForTool(file, tool)),
+      );
+      const next = picked.filter((_, i) => !problems[i]);
+      for (const problem of problems) {
+        if (problem) toast.error(problem);
+      }
+      if (!next.length) return;
       setFiles((prev) => {
         const merged =
           tool.maxFiles === 1 ? next.slice(0, 1) : [...prev, ...next];
@@ -241,7 +254,7 @@ export function ToolWorkspace({
       setDoneName("");
       if (tool.slug === "organize-pdf") setPageOrder([]);
     },
-    [tool.maxFiles, tool.slug],
+    [tool],
   );
 
   const moveFile = (index: number, dir: -1 | 1) => {
@@ -372,9 +385,8 @@ export function ToolWorkspace({
       if (result.note) toast.message(result.note);
       deliverOutputs(result.files);
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Could not process file",
-      );
+      console.error("[pdf-tool]", error);
+      toast.error(friendlyToolError(error));
     } finally {
       setBusy(false);
       setProgress("");

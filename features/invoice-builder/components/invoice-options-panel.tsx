@@ -121,6 +121,7 @@ export function InvoiceOptionsPanel({
   const [announce, setAnnounce] = useState("");
   const template = getInvoiceTemplate(templateId);
   const currentAccent = accent ?? DEFAULT_ACCENT_HEX;
+  const hexInvalid = hexDraft.trim() !== "" && !normalizeHex(hexDraft);
   const isPreset = ACCENT_PRESETS.some(
     (p) => p.hex.toUpperCase() === currentAccent.toUpperCase(),
   );
@@ -322,10 +323,21 @@ export function InvoiceOptionsPanel({
                 const hex = normalizeHex(e.target.value);
                 if (hex) onAccentChange?.(hex);
               }}
+              // A bad value goes back to the colour still in use.
+              onBlur={() => {
+                if (!normalizeHex(hexDraft)) setHexDraft(currentAccent);
+              }}
               placeholder="#0B7480"
               aria-label="Accent hex"
+              aria-invalid={hexInvalid || undefined}
+              aria-describedby={hexInvalid ? `${panelId}-hex-error` : undefined}
             />
           </div>
+          {hexInvalid ? (
+            <p id={`${panelId}-hex-error`} className="builder-field-issue" role="alert">
+              Enter a colour like #0B7480
+            </p>
+          ) : null}
           <button
             type="button"
             className="inv-panel-link mt-2"

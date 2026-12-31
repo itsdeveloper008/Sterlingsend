@@ -178,16 +178,17 @@ function prepareElementForCanvas(source: HTMLElement): {
 
     // Discount compound → single text with value + %/£ (same width, no clip).
     if (dstEl.classList.contains("builder-discount-compound")) {
-      const input = dstEl.querySelector(
+      const input = srcEl.querySelector(
         "input, .builder-discount-value, .builder-num-field",
       ) as HTMLInputElement | null;
       const suffix =
-        dstEl.querySelector(".builder-discount-suffix")?.textContent?.trim() ||
+        srcEl.querySelector(".builder-discount-suffix")?.textContent?.trim() ||
         "";
       const value = input?.value?.trim() || "";
       const text = document.createElement("div");
       text.className = "builder-discount-print-text";
-      text.textContent = `${value}${suffix}`;
+      // "10%" but "£50.00": a currency sign goes in front of the amount.
+      text.textContent = suffix === "%" ? `${value}%` : `${suffix}${value}`;
       text.setAttribute("title", text.textContent);
       text.style.cssText = [
         "display:block",
@@ -204,8 +205,9 @@ function prepareElementForCanvas(source: HTMLElement): {
         "text-align:right",
         "color:#0f172a",
         `font-family:${computed.fontFamily}`,
-        `font-size:${computed.fontSize || "15px"}`,
-        "font-weight:600",
+        // Match the neighbouring Price / VAT cells.
+        `font-size:${(input && window.getComputedStyle(input).fontSize) || computed.fontSize || "15px"}`,
+        "font-weight:400",
         "line-height:1.3",
       ].join(";");
       dstEl.replaceWith(text);
@@ -219,7 +221,7 @@ function prepareElementForCanvas(source: HTMLElement): {
     ) {
       if (dstEl instanceof HTMLInputElement && dstEl.type === "checkbox") {
         const mark = document.createElement("span");
-        mark.textContent = dstEl.checked ? "✓" : "-";
+        mark.textContent = (srcEl as HTMLInputElement).checked ? "✓" : "-";
         mark.style.cssText =
           "display:inline-block;width:100%;text-align:center;font-weight:700;color:#0f172a;";
         dstEl.replaceWith(mark);
@@ -227,10 +229,18 @@ function prepareElementForCanvas(source: HTMLElement): {
       }
 
       const text = document.createElement("div");
-      const value =
-        dstEl instanceof HTMLSelectElement
-          ? dstEl.options[dstEl.selectedIndex]?.text || dstEl.value
-          : dstEl.value;
+      // Read from the live control: a cloned <select> loses its chosen
+      // option, so the PDF used to show the first preset ("14 days").
+      const live = srcEl as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+      let value =
+        live instanceof HTMLSelectElement
+          ? live.options[live.selectedIndex]?.text || live.value
+          : live.value;
+      // Dates print as DD/MM/YYYY, matching the screen.
+      if (live instanceof HTMLInputElement && live.type === "date") {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+        if (m) value = `${m[3]}/${m[2]}/${m[1]}`;
+      }
       text.textContent = value || "";
       if (value) text.setAttribute("title", value);
 

@@ -15,6 +15,7 @@ import {
 import { DEFAULT_INVOICE_TEMPLATE_ID } from "@/pdf/templates/catalog";
 import { downloadBuilderInvoicePdf } from "@/pdf/utils/download-builder-with-template";
 import { routes } from "@/config/routes";
+import { getBuilderExportIssues } from "@/features/invoice-builder/lib/validation";
 import "@/features/invoice-builder/styles/invoice-builder.css";
 import "@/features/marketing/styles/hero-sheet.css";
 
@@ -34,7 +35,18 @@ export function HeroEditableInvoice() {
       ? { ...invoice, stamp: undefined }
       : { ...invoice, templateId: DEFAULT_INVOICE_TEMPLATE_ID, stamp: undefined };
 
+  function readyToExport() {
+    const issues = getBuilderExportIssues(invoice);
+    if (issues.length === 0) return true;
+    toast.error("Finish the invoice first", {
+      id: "builder-export-issues",
+      description: `Add ${issues.join(", ")}.`,
+    });
+    return false;
+  }
+
   async function handleDownloadPdf() {
+    if (!readyToExport()) return;
     try {
       setBusy(true);
       await downloadBuilderInvoicePdf(displayInvoice);
@@ -97,7 +109,9 @@ export function HeroEditableInvoice() {
           <button
             type="button"
             className="inv-panel-btn-outline"
-            onClick={() => window.print()}
+            onClick={() => {
+              if (readyToExport()) window.print();
+            }}
             disabled={busy}
           >
             <Printer className="h-4 w-4" aria-hidden />

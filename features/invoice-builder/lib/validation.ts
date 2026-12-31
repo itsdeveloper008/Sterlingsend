@@ -47,3 +47,35 @@ export function firstBuilderError(errors: BuilderFieldErrors): string | null {
     null
   );
 }
+
+/**
+ * What must be filled in before the invoice can be downloaded, shared or
+ * printed. Covers the GOV.UK basics plus the inline format errors.
+ */
+export function getBuilderExportIssues(invoice: BuilderInvoice): string[] {
+  const issues: string[] = [];
+  const errors = getBuilderFieldErrors(invoice);
+
+  if (!invoice.business.name.trim()) issues.push("your business name");
+  if (!invoice.customer.name.trim()) issues.push("the client name (Billed to)");
+  if (invoice.items.some((item) => !item.description.trim())) {
+    issues.push("a description for every item");
+  }
+  if (errors.invoiceNumber) issues.push("an invoice number");
+  if (errors.businessEmail) issues.push("a valid email for your business");
+  if (errors.customerEmail) issues.push("a valid client email");
+  if (errors.dueDate) issues.push("a due date on or after the issue date");
+
+  return issues;
+}
+
+/**
+ * Soft check of a UK VAT number: GB or XI, then 9 or 12 digits (or the
+ * GD/HA government formats). A warning only, so non-UK numbers still work.
+ */
+export function vatNumberWarning(vatNumber: string): string | undefined {
+  const value = vatNumber.replace(/\s+/g, "").toUpperCase();
+  if (!value) return undefined;
+  if (/^(GB|XI)?(\d{9}|\d{12}|GD\d{3}|HA\d{3})$/.test(value)) return undefined;
+  return "This does not look like a UK VAT number (e.g. GB123456789)";
+}

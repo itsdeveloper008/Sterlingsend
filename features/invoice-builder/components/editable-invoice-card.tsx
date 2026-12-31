@@ -11,19 +11,21 @@ import { toast } from "sonner";
 import {
   calculateItemsFromForm,
   calculateInvoiceTotals,
+  getTotalsBreakdown,
   resolveDiscountType,
 } from "@/lib/invoice/calculations";
 import { formatInvoiceCurrency } from "@/features/invoices/lib/format";
-import { getDisplayVatRate } from "@/features/invoices/lib/invoice-document-utils";
 import {
   addDaysToIsoDate,
+  daysBetweenIsoDates,
   hasPaymentDetails,
   PAYMENT_TERMS_OPTIONS,
+  paymentTermsForDates,
 } from "@/features/invoice-builder/lib/defaults";
 import type {
   BuilderInvoice,
   BuilderInvoiceAction,
-  PaymentTermsDays,
+  PaymentTermsChoice,
 } from "@/features/invoice-builder/types";
 import { getCurrencySymbol } from "@/config/currencies";
 import { getInvoiceTemplate } from "@/pdf/templates/catalog";
@@ -41,7 +43,10 @@ import {
   sanitizePhone,
   sanitizeSortSwift,
 } from "@/lib/validations/invoice-limits";
-import { getBuilderFieldErrors } from "@/features/invoice-builder/lib/validation";
+import {
+  getBuilderFieldErrors,
+  vatNumberWarning,
+} from "@/features/invoice-builder/lib/validation";
 import "@/features/invoice-builder/styles/invoice-builder.css";
 
 const MONEY_MAX = INVOICE_LIMITS.maxMoney;
@@ -92,7 +97,8 @@ function parseMoneyDraft(raw: string): number {
   if (cleaned === "" || cleaned === ".") return 0;
   const n = Number(cleaned);
   if (!Number.isFinite(n) || n < 0) return 0;
-  return Math.min(MONEY_MAX, n);
+  // Whole pence, so 0.335 is kept as 0.34 and the maths matches the screen.
+  return Math.min(MONEY_MAX, Math.round(n * 100) / 100);
 }
 
 function measureTextWidth(
@@ -204,11 +210,30 @@ function LineItemPlainNumberInput({
       max={max}
       step="any"
       value={Number.isFinite(value) ? value : 0}
+      onKeyDown={(event) => {
+        // No minus or exponent: "-5" used to turn into "05".
+        if (event.key === "-" || event.key === "+" || event.key === "e" || event.key === "E") {
+          event.preventDefault();
+          if (event.key === "-") {
+            toast.info("Negative numbers are not allowed here", {
+              id: "builder-no-negative",
+            });
+          }
+        }
+      }}
       onChange={(event) => {
-        let n = Number(event.target.value);
+        const raw = event.target.value;
+        let n = Number(raw);
         if (!Number.isFinite(n)) n = 0;
         if (max != null) n = Math.min(max, n);
-        onCommit(Math.max(min, n));
+        n = Math.max(min, n);
+        // Drop leading zeros ("05" → "5") that React leaves in the box.
+        if (/^0\d/.test(raw)) event.target.value = String(n);
+        onCommit(n);
+      }}
+      onBlur={(event) => {
+        const shown = Number.isFinite(value) ? String(value) : "0";
+        if (event.currentTarget.value !== shown) event.currentTarget.value = shown;
       }}
       aria-label={ariaLabel}
     />
@@ -312,7 +337,7 @@ export function EditableInvoiceCard({
   const fileRef = useRef<HTMLInputElement>(null);
   const calculatedItems = calculateItemsFromForm(invoice.items);
   const totals = calculateInvoiceTotals(calculatedItems);
-  const vatRate = getDisplayVatRate(calculatedItems);
+  const breakdown = getTotalsBreakdown(calculatedItems);
   const paymentFilled = hasPaymentDetails(invoice.payment);
   const companyFilled = Boolean(invoice.business.companyNumber.trim());
   const termsFilled = Boolean(invoice.terms.trim());
@@ -323,16 +348,49 @@ export function EditableInvoiceCard({
   const notesEmpty = !invoice.notes.trim();
   const referenceEmpty = !invoice.reference.trim();
   const errors = getBuilderFieldErrors(invoice);
+  const vatWarning = vatNumberWarning(invoice.business.vatNumber);
   const footerVisible =
     Boolean(invoice.business.name.trim()) ||
     Boolean(invoice.business.email.trim());
 
-  function applyPaymentTerms(days: PaymentTermsDays) {
+  function applyPaymentTerms(choice: PaymentTermsChoice) {
+    dispatch({
+      type: "patch",
+      patch:
+        choice === "custom"
+          ? { paymentTermsDays: choice }
+          : {
+              paymentTermsDays: choice,
+              dueDate: addDaysToIsoDate(invoice.issueDate, choice),
+            },
+    });
+  }
+
+  const customDays = daysBetweenIsoDates(invoice.issueDate, invoice.dueDate);
+  const customTermsLabel =
+    invoice.paymentTermsDays === "custom" && customDays != null && customDays > 0
+      ? `${customDays} days`
+      : "Custom";
+
+  /** A preset moves the due date with the issue date; custom keeps it. */
+  function changeIssueDate(issueDate: string) {
+    const days = invoice.paymentTermsDays;
+    dispatch({
+      type: "patch",
+      patch:
+        days === "custom" || !issueDate
+          ? { issueDate }
+          : { issueDate, dueDate: addDaysToIsoDate(issueDate, days) },
+    });
+  }
+
+  /** A hand-picked due date switches the terms to the match, or Custom. */
+  function changeDueDate(dueDate: string) {
     dispatch({
       type: "patch",
       patch: {
-        paymentTermsDays: days,
-        dueDate: addDaysToIsoDate(invoice.issueDate, days),
+        dueDate,
+        paymentTermsDays: paymentTermsForDates(invoice.issueDate, dueDate),
       },
     });
   }
@@ -490,7 +548,7 @@ export function EditableInvoiceCard({
                 })
               }
               onInput={autoGrow}
-              placeholder="123 Main St, City, State 12345"
+              placeholder="14 Quay Street, Bristol BS1 4AX"
               aria-label="Business address"
             />
             <input
@@ -561,8 +619,10 @@ export function EditableInvoiceCard({
                 }
                 placeholder="Add VAT number"
                 aria-label="VAT number"
+                aria-describedby={vatWarning ? "builder-warn-vat" : undefined}
               />
             </div>
+            <FieldIssue id="builder-warn-vat" message={vatWarning} />
             <input
               className={cn(
                 "builder-field builder-field--muted text-right mt-0.5",
@@ -654,12 +714,7 @@ export function EditableInvoiceCard({
                   className="builder-field builder-date-input font-medium text-[#0F172A]"
                   type="date"
                   value={invoice.issueDate}
-                  onChange={(event) =>
-                    dispatch({
-                      type: "patch",
-                      patch: { issueDate: event.target.value },
-                    })
-                  }
+                  onChange={(event) => changeIssueDate(event.target.value)}
                   aria-label="Issue date"
                 />
                 <Calendar className="builder-date-icon no-print" aria-hidden />
@@ -680,12 +735,7 @@ export function EditableInvoiceCard({
                     errors.dueDate ? "builder-err-due-date" : undefined
                   }
                   value={invoice.dueDate}
-                  onChange={(event) =>
-                    dispatch({
-                      type: "patch",
-                      patch: { dueDate: event.target.value },
-                    })
-                  }
+                  onChange={(event) => changeDueDate(event.target.value)}
                   aria-label="Due date"
                 />
                 <Calendar className="builder-date-icon no-print" aria-hidden />
@@ -699,7 +749,9 @@ export function EditableInvoiceCard({
                 value={invoice.paymentTermsDays}
                 onChange={(event) =>
                   applyPaymentTerms(
-                    Number(event.target.value) as PaymentTermsDays,
+                    event.target.value === "custom"
+                      ? "custom"
+                      : (Number(event.target.value) as PaymentTermsChoice),
                   )
                 }
                 aria-label="Payment terms"
@@ -709,6 +761,8 @@ export function EditableInvoiceCard({
                     {opt.label}
                   </option>
                 ))}
+                {/* Shown as the real gap so the PDF reads "45 days", not "Custom". */}
+                <option value="custom">{customTermsLabel}</option>
               </select>
             </div>
           </div>
@@ -935,33 +989,35 @@ export function EditableInvoiceCard({
             <dd className="builder-total-row-value">
               <FitAmount
                 className="builder-total-value tabular-nums text-[#0F172A]"
-                text={formatInvoiceCurrency(totals.subtotal, invoice.currency)}
+                text={formatInvoiceCurrency(breakdown.subtotal, invoice.currency)}
                 sizes={[15, 14, 13, 12]}
               />
             </dd>
           </div>
-          {totals.discountTotal > 0 ? (
+          {breakdown.discount > 0 ? (
             <div className="builder-total-row">
               <dt className="builder-total-row-label">Discount</dt>
               <dd className="builder-total-row-value">
                 <FitAmount
                   className="builder-total-value builder-total-discount tabular-nums"
-                  text={`-${formatInvoiceCurrency(totals.discountTotal, invoice.currency)}`}
+                  text={`-${formatInvoiceCurrency(breakdown.discount, invoice.currency)}`}
                   sizes={[15, 14, 13, 12]}
                 />
               </dd>
             </div>
           ) : null}
-          <div className="builder-total-row">
-            <dt className="builder-total-row-label">VAT ({vatRate}%)</dt>
-            <dd className="builder-total-row-value">
-              <FitAmount
-                className="builder-total-value builder-total-vat tabular-nums"
-                text={`+${formatInvoiceCurrency(totals.vatTotal, invoice.currency)}`}
-                sizes={[15, 14, 13, 12]}
-              />
-            </dd>
-          </div>
+          {breakdown.vatLines.map((line) => (
+            <div key={line.rate} className="builder-total-row">
+              <dt className="builder-total-row-label">VAT ({line.rate}%)</dt>
+              <dd className="builder-total-row-value">
+                <FitAmount
+                  className="builder-total-value builder-total-vat tabular-nums"
+                  text={`+${formatInvoiceCurrency(line.amount, invoice.currency)}`}
+                  sizes={[15, 14, 13, 12]}
+                />
+              </dd>
+            </div>
+          ))}
           <div className="builder-total-final">
             <div className="builder-total-final-row1">
               <span className="builder-total-due-label">Total due</span>

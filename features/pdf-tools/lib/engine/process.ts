@@ -42,13 +42,16 @@ async function loadPdf(file: File, password?: string) {
       ignoreEncryption: !password,
       password: password || undefined,
     });
-  } catch {
+  } catch (error) {
+    // Without a password, encryption is ignored, so a failure here means
+    // the file itself could not be read.
     if (!password) {
-      throw new Error(
-        "This PDF is encrypted. Enter the password and try again.",
-      );
+      throw new Error("This file is not a valid PDF, or it is damaged.");
     }
-    throw new Error("Could not open the PDF. Check the password and try again.");
+    if (error instanceof Error && /password|decrypt|encrypt/i.test(error.message)) {
+      throw new Error("Could not open the PDF. Check the password and try again.");
+    }
+    throw new Error("This file is not a valid PDF, or it is damaged.");
   }
 }
 

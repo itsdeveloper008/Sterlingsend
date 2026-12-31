@@ -119,6 +119,18 @@ export async function saveBuilderInvoiceAction(
     const { businessId, created } = ensured;
 
     if (!invoiceId) {
+      // A sheet showing a number that is already in History is that invoice
+      // reopened from an old browser draft; saving it again would count the
+      // same money twice.
+      if (
+        payload.invoiceNumber &&
+        (await invoiceService.invoiceNumberInUse(businessId, payload.invoiceNumber))
+      ) {
+        return {
+          success: false,
+          error: `${payload.invoiceNumber} is already in your History. Open it from History to change it, or start a new invoice.`,
+        };
+      }
       const invoice = await invoiceService.createInvoice(businessId, {
         clientName,
         clientEmail: payload.clientEmail,
@@ -132,6 +144,7 @@ export async function saveBuilderInvoiceAction(
         templateId: payload.templateId,
         accent: payload.accent,
         stamp: payload.stamp,
+        sheet: parsed.data.sheet,
       });
 
       revalidatePath(routes.invoices);
@@ -154,6 +167,7 @@ export async function saveBuilderInvoiceAction(
       templateId: payload.templateId,
       accent: payload.accent,
       stamp: payload.stamp ?? null,
+      sheet: parsed.data.sheet,
     });
 
     revalidatePath(routes.invoices);

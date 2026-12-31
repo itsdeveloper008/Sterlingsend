@@ -1,5 +1,5 @@
 import type { BuilderInvoice } from "@/features/invoice-builder/types";
-import type { InvoiceFormLineItem } from "@/types";
+import type { InvoiceFormLineItem, InvoiceSheetDetails } from "@/types";
 import { INVOICE_STATUSES } from "@/types";
 
 export type BuilderSavePayload = {
@@ -16,6 +16,7 @@ export type BuilderSavePayload = {
   templateId: string;
   accent?: string;
   stamp?: BuilderInvoice["stamp"];
+  sheet: InvoiceSheetDetails;
   fromBusinessName: string;
   fromBusinessEmail: string;
 };
@@ -37,6 +38,25 @@ export function builderToSavePayload(
     templateId: invoice.templateId,
     accent: invoice.accent,
     stamp: invoice.stamp,
+    // Kept with the invoice so reopening it shows exactly what was sent.
+    sheet: {
+      reference: invoice.reference.trim(),
+      terms: invoice.terms.trim(),
+      sender: {
+        name: invoice.business.name.trim(),
+        address: invoice.business.address.trim(),
+        email: invoice.business.email.trim(),
+        phone: invoice.business.phone.trim(),
+        vatNumber: invoice.business.vatNumber.trim(),
+        companyNumber: invoice.business.companyNumber.trim(),
+      },
+      payment: {
+        accountHolder: invoice.payment.accountHolder.trim(),
+        bankName: invoice.payment.bankName.trim(),
+        accountIban: invoice.payment.accountIban.trim(),
+        sortSwift: invoice.payment.sortSwift.trim(),
+      },
+    },
     fromBusinessName: invoice.business.name.trim(),
     fromBusinessEmail: invoice.business.email.trim(),
   };
@@ -55,8 +75,21 @@ export function invoiceDocToBuilder(doc: {
   templateId?: string;
   accent?: string;
   stamp?: BuilderInvoice["stamp"];
+  sheet?: InvoiceSheetDetails;
 }): Partial<BuilderInvoice> {
+  const sheet = doc.sheet;
   return {
+    ...(sheet
+      ? {
+          reference: sheet.reference,
+          terms: sheet.terms,
+          showTerms: Boolean(sheet.terms),
+          business: { ...sheet.sender },
+          showCompanyNumber: Boolean(sheet.sender.companyNumber),
+          payment: { ...sheet.payment },
+          showPayment: Object.values(sheet.payment).some(Boolean),
+        }
+      : {}),
     invoiceNumber: doc.invoiceNumber,
     issueDate: doc.issueDate,
     dueDate: doc.dueDate,

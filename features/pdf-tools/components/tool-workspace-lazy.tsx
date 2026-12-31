@@ -3,8 +3,13 @@
 import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { FileUp, ShieldCheck } from "lucide-react";
+import { toast } from "sonner";
 import type { PdfTool } from "@/features/pdf-tools/catalog";
-import { acceptAttr, acceptHint } from "@/features/pdf-tools/lib/accept";
+import {
+  acceptAttr,
+  acceptHint,
+  checkFileForTool,
+} from "@/features/pdf-tools/lib/accept";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -40,9 +45,19 @@ export function ToolWorkspaceLazy({ tool }: { tool: PdfTool }) {
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  function start(list: FileList | null) {
+  async function start(list: FileList | null) {
     if (!list?.length) return;
-    setInitialFiles(Array.from(list));
+    // Copy first: the input is cleared straight after this call.
+    const picked = Array.from(list);
+    const problems = await Promise.all(
+      picked.map((file) => checkFileForTool(file, tool)),
+    );
+    for (const problem of problems) {
+      if (problem) toast.error(problem);
+    }
+    const valid = picked.filter((_, i) => !problems[i]);
+    if (!valid.length) return;
+    setInitialFiles(valid);
     setStarted(true);
   }
 
@@ -75,7 +90,7 @@ export function ToolWorkspaceLazy({ tool }: { tool: PdfTool }) {
       onDrop={(e) => {
         e.preventDefault();
         setDragging(false);
-        start(e.dataTransfer.files);
+        void start(e.dataTransfer.files);
       }}
       onMouseEnter={prefetchWorkspace}
     >
@@ -110,7 +125,7 @@ export function ToolWorkspaceLazy({ tool }: { tool: PdfTool }) {
         accept={acceptAttr(tool)}
         multiple={many}
         onChange={(e) => {
-          start(e.target.files);
+          void start(e.target.files);
           e.target.value = "";
         }}
       />

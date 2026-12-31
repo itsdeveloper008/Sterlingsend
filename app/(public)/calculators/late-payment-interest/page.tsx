@@ -7,7 +7,7 @@ import { pageSocialMetadata } from "@/lib/seo/open-graph";
 
 const title = "Late Payment Interest Calculator UK";
 const description =
-  "Estimate UK statutory interest and fixed compensation under the Late Payment of Commercial Debts Act. Enter the Bank of England base rate that applies.";
+  "Estimate UK statutory interest and fixed compensation under the Late Payment of Commercial Debts Act. Enter the date it became late to fill in the base rate.";
 
 export const metadata: Metadata = {
   title,
@@ -74,8 +74,9 @@ export default function LatePaymentInterestPage() {
 
         <h2 className={h2Class}>Worked example</h2>
         <p className={textClass}>
-          A business customer pays a £1,000 invoice 30 days late, and the Bank
-          of England rate that applies is 4%. The yearly rate is 4% + 8% = 12%,
+          A business customer pays a £1,000 invoice 30 days late. It became
+          late on 15 January 2027, so the rate is the Bank of England rate on
+          31 December 2026, which was 4%. The yearly rate is 4% + 8% = 12%,
           which is £120 a year on £1,000. For 30 days that is £120 ÷ 365 × 30 =
           £9.86. The fixed sum for a £1,000 debt is £70, so the total to add is
           £79.86.

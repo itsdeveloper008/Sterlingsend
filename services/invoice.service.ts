@@ -190,6 +190,7 @@ export class InvoiceService {
       templateId?: string;
       accent?: string;
       stamp?: Invoice["stamp"] | null;
+      sheet?: Invoice["sheet"];
     },
   ): Promise<Invoice> {
     const clientName = input.clientName.trim();
@@ -228,6 +229,7 @@ export class InvoiceService {
       ...(input.templateId ? { templateId: input.templateId } : {}),
       ...(input.accent ? { accent: input.accent } : {}),
       ...(input.stamp ? { stamp: input.stamp } : {}),
+      ...(input.sheet ? { sheet: input.sheet } : {}),
       paymentEnabled: false,
       paymentStatus: INVOICE_PAYMENT_STATUSES.UNPAID,
       deletedAt: null,
@@ -253,6 +255,7 @@ export class InvoiceService {
       accent?: string;
       /** Pass null to clear. */
       stamp?: Invoice["stamp"] | null;
+      sheet?: Invoice["sheet"];
     },
   ): Promise<Invoice> {
     const existing = await this.getInvoice(invoiceId, businessId);
@@ -317,6 +320,10 @@ export class InvoiceService {
 
     if (input.stamp !== undefined) {
       updates.stamp = input.stamp === null ? null : input.stamp;
+    }
+
+    if (input.sheet !== undefined) {
+      updates.sheet = input.sheet;
     }
 
     await this.db
@@ -460,6 +467,20 @@ export class InvoiceService {
   async list(options: GetInvoicesOptions): Promise<Invoice[]> {
     const result = await this.getInvoices(options);
     return result.invoices;
+  }
+
+  /** True when this business already has a live invoice with this number. */
+  async invoiceNumberInUse(businessId: string, invoiceNumber: string) {
+    const lower = invoiceNumber.trim().toLowerCase();
+    if (!lower) return false;
+    const snap = await this.db
+      .collection(COLLECTIONS.INVOICES)
+      .where("businessId", "==", businessId)
+      .where("invoiceNumberLower", "==", lower)
+      .where("deletedAt", "==", null)
+      .limit(1)
+      .get();
+    return !snap.empty;
   }
 
   /** @deprecated Use getInvoice */

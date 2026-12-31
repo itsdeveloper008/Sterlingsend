@@ -7,6 +7,26 @@ import type {
   InvoiceTotals,
 } from "./invoice-item";
 
+/** What was typed on the builder sheet beyond the client and items. */
+export interface InvoiceSheetDetails {
+  reference: string;
+  terms: string;
+  sender: {
+    name: string;
+    address: string;
+    email: string;
+    phone: string;
+    vatNumber: string;
+    companyNumber: string;
+  };
+  payment: {
+    accountHolder: string;
+    bankName: string;
+    accountIban: string;
+    sortSwift: string;
+  };
+}
+
 export interface Invoice extends BaseDocument, SoftDeletable {
   businessId: string;
   /** Legacy link; new invoices leave this empty and use client* fields. */
@@ -34,6 +54,8 @@ export interface Invoice extends BaseDocument, SoftDeletable {
     y: number;
     size: "S" | "M" | "L";
   };
+  /** Sender, reference, terms and bank details as typed on the sheet. */
+  sheet?: InvoiceSheetDetails;
   publicToken?: string;
   publicUrl?: string;
   paymentEnabled: boolean;
